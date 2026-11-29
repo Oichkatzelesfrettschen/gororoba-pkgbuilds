@@ -29,7 +29,7 @@ checkout) holds the shared rules; this file governs where the two differ.
 
 ## Recipes
 
-- sha256sums for every non-VCS source; SPDX license identifiers;
+- sha256sums, b2sums or sha512sums for every non-VCS source (D-030); SPDX license identifiers;
   `.SRCINFO` regenerated with `makepkg --printsrcinfo` and tracked.
 - A bump sets `pkgrel=1`, runs `updpkgsums`, and keeps coupled groups
   (listed in `docs/package-update-ci.md`) in one pull request.
