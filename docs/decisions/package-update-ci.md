@@ -290,3 +290,14 @@ replaces it.
   for python-amazon-ion), join ci/build-allowlist.txt in one change; a recipe
   that exceeds the runner's time, memory or disk returns to the compute-host
   tier with the measured limit recorded here.
+
+## D-030 A recipe carries sha256sums or b2sums
+
+- Observation: 38 recipes carry b2sums and 190 carry sha256sums, while
+  AGENTS.md named sha256sums alone. Six more carry sha512sums, micropython
+  carries md5sums and bios_extract-git carries sha1sums. makepkg verifies each
+  array, and updpkgsums regenerates whichever array the recipe declares.
+- Rule: each non-VCS source has a sha256sums, b2sums or sha512sums entry, with
+  one array per recipe. A bump keeps the recipe's existing array, and a new
+  recipe takes sha256sums. A recipe on md5sums or sha1sums moves to sha256sums
+  at its next bump (issue 8).
