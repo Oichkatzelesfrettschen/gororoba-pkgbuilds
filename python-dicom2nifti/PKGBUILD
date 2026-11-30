@@ -1,0 +1,30 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-dicom2nifti
+_pkg=dicom2nifti
+pkgver=2.6.2
+pkgrel=1
+pkgdesc="Convert DICOM medical imaging series into lossless 3D NIfTI volumes"
+arch=('any')
+url="https://github.com/icometrix/dicom2nifti"
+license=('MIT')
+depends=('gdcm' 'python' 'python-nibabel' 'python-numpy' 'python-pydicom' 'python-scipy')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/26/3a/88d1339ccdf51d2547d4b4b9f511d8a80be989961878b3773fd2a4396c88/$_pkg-$pkgver.tar.gz")
+sha256sums=('2a421efeacf1616a932f41047e588477b5de72fd2d90aa15b49dcc8f1e4ea544')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	python -c "import dicom2nifti; print(dicom2nifti.__file__)"
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir/" dist/*.whl
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
