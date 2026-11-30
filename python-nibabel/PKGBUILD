@@ -1,0 +1,36 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-nibabel
+_pkg=nibabel
+pkgver=5.5.0
+pkgrel=1
+pkgdesc="Read and write access to common neuroimaging and medical imaging file formats"
+arch=('any')
+url="https://nipy.org/nibabel/"
+license=('MIT')
+depends=('python' 'python-numpy' 'python-packaging')
+optdepends=(
+  'python-h5py: MINC2 and HDF5 support'
+  'python-pillow: DICOM filesystem image support'
+  'python-pydicom: DICOM reading support'
+  'python-scipy: SPM and PAR/REC affine utilities'
+)
+makedepends=('python-build' 'python-hatchling' 'python-hatch-vcs' 'python-installer' 'python-wheel')
+source=("$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/e6/6c/73efb70c49d889a166bca4b100b85ac4b9873057e60dc7bd7c9d84e83bdd/$_pkg-$pkgver.tar.gz")
+sha256sums=('e45480281866dc2a804483d8a1434bfda3b43d2765c21531a0b9965a0dcbc985')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	python -c "import nibabel; print(nibabel.__version__)"
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir/" dist/*.whl
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
