@@ -13,6 +13,11 @@ makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel
 source=("$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/26/3a/88d1339ccdf51d2547d4b4b9f511d8a80be989961878b3773fd2a4396c88/$_pkg-$pkgver.tar.gz")
 sha256sums=('2a421efeacf1616a932f41047e588477b5de72fd2d90aa15b49dcc8f1e4ea544')
 
+prepare() {
+	cd "$_pkg-$pkgver"
+	sed -i "s/setup_requires=\['nose', 'coverage'\]/setup_requires=[]/" setup.py
+}
+
 build() {
 	cd "$_pkg-$pkgver"
 	python -m build --wheel --no-isolation
@@ -20,7 +25,7 @@ build() {
 
 check() {
 	cd "$_pkg-$pkgver"
-	python -c "import dicom2nifti; print(dicom2nifti.__file__)"
+	python -c "import dicom2nifti, gdcm; from pydicom.pixels.decoders import gdcm as pg; assert pg.is_available('1.2.840.10008.1.2.4.90'); print(dicom2nifti.__file__)"
 }
 
 package() {
