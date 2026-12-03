@@ -12,13 +12,15 @@ The pull request also adds `.coderabbit.yaml`, a copy of the gororoba-quantum fi
 standing rule that CodeRabbit runs only on request; CodeRabbit had posted automatic summaries on earlier pull requests
 here.
 
+In the commands below, `OWNER` stands for the repository owner.
+
 ## Reviewers
 
 - Local reviewers and red-teamers: none, by the owner's selection for this pull request.
 - Advisor, last: no finding on the wording. It asked for two premise checks before the hosted round:
   - The hosted Codex reviewer answers in this repository. Measured: chatgpt-codex-connector answered pull request 34 with a review-summary comment after an
-    `@Codex review` comment (`gh api repos/Oichkatzelesfrettschen/gororoba-pkgbuilds/issues/34/comments`).
-  - The repository allows merge commits: `gh api repos/Oichkatzelesfrettschen/gororoba-pkgbuilds --jq .allow_merge_commit`
+    `@Codex review` comment (`gh api repos/OWNER/gororoba-pkgbuilds/issues/34/comments`).
+  - The repository allows merge commits: `gh api repos/OWNER/gororoba-pkgbuilds --jq .allow_merge_commit`
     reads `true` (2026-12-03).
 
 ## Verdict
