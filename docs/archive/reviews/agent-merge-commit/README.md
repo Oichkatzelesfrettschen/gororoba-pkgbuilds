@@ -11,7 +11,8 @@ the hosted Codex round is answered. Squash and rebase merges stay unused. The ow
 
 - Local reviewers and red-teamers: none, by the owner's selection for this pull request.
 - Advisor, last: no finding on the wording. It asked for two premise checks before the hosted round:
-  - The hosted Codex reviewer answers in this repository. Measured: chatgpt-codex-connector reviewed pull request 34 (`gh api repos/Oichkatzelesfrettschen/gororoba-pkgbuilds/pulls/34/reviews`).
+  - The hosted Codex reviewer answers in this repository. Measured: chatgpt-codex-connector answered pull request 34 with a review-summary comment after an
+    `@Codex review` comment (`gh api repos/Oichkatzelesfrettschen/gororoba-pkgbuilds/issues/34/comments`).
   - The repository allows merge commits: `gh api repos/Oichkatzelesfrettschen/gororoba-pkgbuilds --jq .allow_merge_commit`
     reads `true` (2026-12-03).
 
