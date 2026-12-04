@@ -11,10 +11,14 @@ libcint
 libxc
 mitiq-stack
 or-tools
+python-algopy
 python-amazon-ion
 python-asyncio-atexit
+python-autoray
 python-boltons
 python-cirq
+python-cmsis-pack-manager
+python-cotengra
 python-docplex
 python-duet
 python-eigenkit
@@ -30,6 +34,8 @@ python-jupytext
 python-kagglehub
 python-kagglesdk
 python-kingdon
+python-lineprofiler
+python-numdifftools
 python-openfermion
 python-openqasm3
 python-openquantum-sdk
@@ -39,7 +45,10 @@ python-pubchempy
 python-py-build-cmake
 python-pybase64
 python-pycrate
+python-pylink-square
+python-pyocd
 python-pyomo
+python-pypdfium2
 python-pyscf
 python-pytket
 python-pyutilib
@@ -59,6 +68,7 @@ python-qiskit-mitigation
 python-qiskit-nature
 python-qiskit-optimization
 python-qiskit-qasm3-import
+python-quimb
 python-qutip
 python-qwasm
 python-rustworkx
@@ -69,6 +79,8 @@ python-scramp
 python-seekpath
 python-tensornetwork
 python-typedunits
+python-ubelt
+python-xdoctest
 python-zendriver
 qcsuper
 qiskit-legacy-stack
