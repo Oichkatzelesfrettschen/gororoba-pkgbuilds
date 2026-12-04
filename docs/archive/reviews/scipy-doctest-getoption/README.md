@@ -30,7 +30,7 @@ team, and the Advisor last.
 | A3 | agy, high | Other reads of doctest options (`getvalue` at `plugin.py:241, 253`, `getini` at 295) and active hooks remain | Fixed in part: the comment and body no longer claim inactivity. Boundary: those reads run only in the plugin's doctest collectors, which a session reaches through `--doctest-modules`, the read this change defaults; the body lists them as residual risk |
 | A4 | agy, medium | The first residual-risk sentence was false: `--doctest-modules` with `-p no:doctest` fails as an unrecognized argument before any hook | Fixed in the body (sentence removed) |
 | A5 | agy, medium | The exit code depends on which hook meets the option first: exit 3 (INTERNALERROR) or exit 4 (usage error) | Fixed in `02b63cd` and the body, both measured: exit 4 from the parent directory, exit 3 from inside the test directory |
-| A6 | agy, medium | The causal attribution lacked durable evidence | Fixed in the body (same evidence as C3); python-xdoctest's own `check()` runs in pull request 38 once this allowlist is on main |
+| A6 | agy, medium | The causal attribution lacked durable evidence | Fixed in the body (same evidence as C3). Pull request 38's CI build of python-xdoctest runs without python-scipy-doctest, which no repository of the CI container carries, so it does not test this fix; the evidence stays the traceback and the hermetic session of `check()` |
 | A7 | agy, low | The default is never consulted while the builtin plugin is loaded | Confirmed; no change |
 | A8 | agy, nit | `$_dir` is unquoted at four lines | Boundary: those lines come from the AUR recipe and sit outside the change; the value `scipy_doctest-$pkgver` holds no whitespace or glob character |
 
@@ -39,4 +39,6 @@ Neither reviewer found a defect in the patched behavior. Both preferred the `get
 
 ## Advisor
 
-Pending: the Advisor reviews last, with the dispositions above.
+The Advisor reviewed last, on `3167d11`, with the dispositions above: no finding on the patch, and two text fixes, both
+made. The body cited no run for the head after `60778f9` and now cites run 47242263219; finding A6 counted pull request
+38's xdoctest build as a test of this fix, which it is not, since that build runs without python-scipy-doctest.
