@@ -224,6 +224,7 @@ python-tensornetwork	new	-	-	2026-11-24T23:06:00Z
 python-torch-tensorrt-cp314	workspace-infrastructure (private)	packaging/python-torch-tensorrt-cp314	99a76ed	2026-11-24T18:55:27Z
 python-typedunits	AUR	python-typedunits	a7acf3ede41062782fbbd13576c1bec586036ac6	2026-11-24T23:05:04Z
 python-types-array-api	workspace-infrastructure (private)	packaging/python-types-array-api	99a76ed	2026-11-24T18:55:27Z
+python-ubelt	AUR	python-ubelt	6479e348a5ccffd20248989e2432d550ee7b48c4	2026-12-04T01:16:05Z
 python-xdoctest	AUR	python-xdoctest	8ad6f78bce6e51f641a36a7837a220a362e7ca3a	2026-12-04T01:16:04Z
 python-zendriver	new	-	-	2026-11-24T23:05:46Z
 qbraid-stack	workspace-infrastructure (private)	packaging/qbraid-stack	99a76ed	2026-11-24T18:55:27Z
