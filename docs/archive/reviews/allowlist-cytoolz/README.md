@@ -43,3 +43,12 @@ closure, and the commit is pushed once this change is on main.
 | A2 | The record named a correction to pull request 38 that did not exist | Fixed: commit `1d1253c` on its branch |
 | A3 | The note and the body asserted when Arch extra gained the dependency and when the databases synced | Fixed: each states the date of the read and cites D-029 as precedent |
 | A4 | The body cited checks of `41148b5`, not the final head | Fixed: the body cites the checks of the final head |
+
+## Landing
+
+The hosted Codex round on `8561926` reported no findings. The first merge attempt was refused: pull request 35 had
+landed on main a moment earlier and added python-dicom2nifti on the line after python-cotengra, so the branch
+conflicted. The cleanup that followed the attempt ran without reading the merge state, deleted the branch and closed the
+pull request; the branch was restored at `8561926` and the pull request reopened. Main was merged into the branch with
+both lines kept in order (`89498f3`); the diff against main is unchanged, and the planner run on the merged allowlist
+still plans the ten builds with exit 0. A second hosted round covers the merged head.
