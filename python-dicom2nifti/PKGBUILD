@@ -26,11 +26,12 @@ build() {
 
 check() {
 	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
 	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 	cd "$srcdir"
-	PYTHONPATH="$srcdir/check-root$_site" python -c "import sys, dicom2nifti, gdcm; from pydicom.pixels.decoders import gdcm as pg; print(dicom2nifti.__file__); sys.exit(not pg.is_available('1.2.840.10008.1.2.4.90') or not dicom2nifti.__file__.startswith('$srcdir/check-root'))"
+	CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys, dicom2nifti, gdcm; from pydicom.pixels.decoders import gdcm as pg; print(dicom2nifti.__file__); sys.exit(not pg.is_available('1.2.840.10008.1.2.4.90') or not dicom2nifti.__file__.startswith(os.environ['CHECK_ROOT']))"
 }
 
 package() {

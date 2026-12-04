@@ -28,11 +28,12 @@ build() {
 
 check() {
 	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
 	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 	cd "$srcdir"
-	PYTHONPATH="$srcdir/check-root$_site" python -c "import sys, nibabel; print(nibabel.__file__, nibabel.__version__); sys.exit(nibabel.__version__ != '$pkgver' or not nibabel.__file__.startswith('$srcdir/check-root'))"
+	CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys, nibabel; print(nibabel.__file__, nibabel.__version__); sys.exit(nibabel.__version__ != '$pkgver' or not nibabel.__file__.startswith(os.environ['CHECK_ROOT']))"
 }
 
 package() {
