@@ -143,6 +143,7 @@ python-lzfse	PKGBUILDS	python-lzfse	d7f155862f7d7930cd23e684af2fb0334a78ce32	202
 python-mathdunders	workspace-infrastructure (private)	packaging/python-mathdunders	99a76ed	2026-11-24T18:55:27Z
 python-merlinquantum	workspace-infrastructure (private)	packaging/python-merlinquantum	99a76ed	2026-11-24T18:55:27Z
 python-mthree	workspace-infrastructure (private)	packaging/python-mthree	99a76ed	2026-11-24T18:55:27Z
+python-numdifftools	AUR	python-numdifftools	7ec573a073af5e5e372009edac7c9efd0fcd9e52	2026-12-04T01:16:08Z
 python-numpy-flint-arb	workspace-infrastructure (private)	packaging/python-numpy-flint-arb	99a76ed	2026-11-24T18:55:27Z
 python-numpy-quaddtype-git	workspace-infrastructure (private)	packaging/python-numpy-quaddtype-git	99a76ed	2026-11-24T18:55:27Z
 python-numpy-quaddtype	workspace-infrastructure (private)	packaging/python-numpy-quaddtype	99a76ed	2026-11-24T18:55:27Z
