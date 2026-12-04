@@ -1,0 +1,24 @@
+pkgbase = python-nibabel
+	pkgdesc = Read and write access to common neuroimaging and medical imaging file formats
+	pkgver = 5.5.0
+	pkgrel = 1
+	url = https://nipy.org/nibabel/
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-hatchling
+	makedepends = python-hatch-vcs
+	makedepends = python-installer
+	depends = python
+	depends = python-numpy>=2.0
+	depends = python-packaging>=20
+	optdepends = python-h5py: MINC2 and HDF5 support
+	optdepends = python-indexed-gzip: fast random access to gzip-compressed images
+	optdepends = python-matplotlib: OrthoSlicer3D viewer
+	optdepends = python-pillow: DICOM filesystem image support
+	optdepends = python-pydicom: DICOM reading support
+	optdepends = python-scipy: SPM and PAR/REC affine utilities
+	source = python-nibabel-5.5.0.tar.gz::https://files.pythonhosted.org/packages/e6/6c/73efb70c49d889a166bca4b100b85ac4b9873057e60dc7bd7c9d84e83bdd/nibabel-5.5.0.tar.gz
+	sha256sums = e45480281866dc2a804483d8a1434bfda3b43d2765c21531a0b9965a0dcbc985
+
+pkgname = python-nibabel
