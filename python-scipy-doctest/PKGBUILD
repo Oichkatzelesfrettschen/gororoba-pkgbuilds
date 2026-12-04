@@ -3,7 +3,7 @@
 _name=scipy-doctest
 pkgname=python-${_name}
 pkgver=2.2.0
-pkgrel=1
+pkgrel=2
 _dir=scipy_doctest-$pkgver
 pkgdesc="Floating-point aware doctesting "
 arch=(any)
@@ -29,6 +29,13 @@ prepare() {
     # scipy_doctest 2.2.0 pins flit_core<4, which excludes the python-flit-core 4.2.0 in the
     # repositories; the flit_core.buildapi it calls is unchanged for this project.
     sed -i 's/"flit_core >=3.2,<4"/"flit_core >=3.2"/' $_dir/pyproject.toml
+    # The plugin reads --doctest-modules in pytest_ignore_collect and pytest_collection_modifyitems.
+    # That option exists only while pytest's builtin doctest plugin is loaded, so a session
+    # started with -p no:doctest (xdoctest's own test suite runs such sessions) ends in an
+    # INTERNALERROR under pytest 9. A default of False keeps the plugin inactive there.
+    sed -i 's/config\.getoption("--doctest-modules")/config.getoption("--doctest-modules", False)/' \
+        $_dir/scipy_doctest/plugin.py
+    ! grep -q 'getoption("--doctest-modules")' $_dir/scipy_doctest/plugin.py
 }
 
 build() {
@@ -43,6 +50,10 @@ check() {
     mv scipy_doctest/tests .
     rm -rf scipy_doctest
     test-env/bin/python -P -m pytest -o addopts="" --pyargs scipy_doctest
+    # The installed plugin stays inactive in a session without the builtin doctest plugin.
+    mkdir -p no-doctest-session
+    printf 'def test_ok():\n    assert True\n' >no-doctest-session/test_ok.py
+    test-env/bin/python -P -m pytest -o addopts="" -p no:doctest no-doctest-session
 }
 
 package() {
