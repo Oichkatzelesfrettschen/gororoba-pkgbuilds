@@ -9,11 +9,11 @@ pkgbase = python-nibabel
 	makedepends = python-hatchling
 	makedepends = python-hatch-vcs
 	makedepends = python-installer
-	makedepends = python-wheel
 	depends = python
 	depends = python-numpy>=2.0
 	depends = python-packaging>=20
 	optdepends = python-h5py: MINC2 and HDF5 support
+	optdepends = python-indexed-gzip: fast random access to gzip-compressed images
 	optdepends = python-matplotlib: OrthoSlicer3D viewer
 	optdepends = python-pillow: DICOM filesystem image support
 	optdepends = python-pydicom: DICOM reading support
