@@ -1,0 +1,4 @@
+[python-lineprofiler]
+source = "pypi"
+pypi = "line_profiler"
+exclude_regex = "(alpha|beta|rc|dev)"
