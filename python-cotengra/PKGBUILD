@@ -28,9 +28,10 @@ checkdepends=(
 )
 optdepends=(
     "python-cmaes: support for CMA evolution strategy"
-    "python-cotengrust: rust accelerated contraction ordering primitives"
+    # cotengrust and kahypar have no Arch, CachyOS or AUR package.
+    # "python-cotengrust: rust accelerated contraction ordering primitives"
     "python-cytoolz: high performance functional utilities"
-    "python-kahypar: partitioning graphs and hypergraphs"
+    # "python-kahypar: partitioning graphs and hypergraphs"
     "python-opt_einsum: optimized einsum functions"
     "python-optuna: hyperparameter optimization"
     "python-ray: support for distributed applications"
