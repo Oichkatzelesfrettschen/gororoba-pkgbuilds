@@ -1,0 +1,4 @@
+[python-dicom2nifti]
+source = "pypi"
+pypi = "dicom2nifti"
+exclude_regex = "(alpha|beta|rc|dev)"

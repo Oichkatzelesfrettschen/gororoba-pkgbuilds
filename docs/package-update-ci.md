@@ -115,6 +115,12 @@ not use a chroot.
 | B | Auto-detect; build and publish after owner review | Patched or toolchain-pinned recipes: perfetto, semgrep-source (multi-hour build), webkit2gtk-4.1-hardened, xorg-server-glamor-r300fix, evil-opencode (bun pin; not in this repository), open-webui-stack and kaggle stacks (lock regeneration), every CUDA recipe (python-qiskit-aer-cuda, python-cuquantum, python-torch-tensorrt-cp314) |
 | C | Never automatic | Configuration packages without an upstream, which live in pkgbuilds-personal (D-022; e.g. case-leds-indigo-dim), deliberate pins (tree-sitter-0.22-compat, gcc13-sidecar-bin, uefitool, obs-face-tracker, rr, which is not in this repository), firmware tools (micron-storage-executive-cli-crucial-mx500-updater), local_only/ |
 
+The table records the tiers of 2026-11-24, and `ci/build-allowlist.txt` is
+the current hosted list. python-cytoolz joined it on 2026-12-04 as a member of
+python-quimb's closure, on the precedent of D-029, which moved compute-host
+recipes and their closures to the hosted build job. The gap D-010 records for
+it, python-setuptools-git-versioning, read extra 3.2.2-1 on 2026-12-04.
+
 ## Blast radius per anchor
 
 | Anchor change | What rebuilds | Measured scope |
