@@ -10,7 +10,6 @@ pkgbase = python-autoray
 	checkdepends = python-tensorflow
 	checkdepends = python-pytorch
 	checkdepends = python-jax
-	checkdepends = python-sparse
 	makedepends = python-build
 	makedepends = python-installer
 	makedepends = python-hatch-vcs
