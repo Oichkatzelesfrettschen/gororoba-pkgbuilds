@@ -41,3 +41,11 @@ upstream is the owner's decision and is not filed.
 | A1 | The merge helper read the head, state and mergeability only; a hosted review can finish before an 18-minute build | Fixed: the merge waits on every check run of the head completing as success or skipped and on zero unresolved threads |
 | A2 | B2 claimed D-029 as authority, the table title claimed CI as the source of every row, B1 named no form, and B4 rested on an exit-2 collection | Fixed: the source column, D-029 as precedent, both deselect forms, and the CI result as B4's decisive evidence |
 | A3 | The body called upstream's CI invocation a fact on two grep hits, and named no removal condition | Fixed: the step and its line are read, and the removal condition and the unfiled upstream report are stated |
+
+## Hosted Codex round on `0d09141`
+
+| Id | Finding | Disposition |
+|---|---|---|
+| C1 | python-algopy declares `license=('custom')`, not an SPDX identifier | Fixed in `5a7805b`: `BSD-3-Clause`. `README.rst:131-138` states the license as the opensource.org BSD template of 2009-01-24 (three clauses); GitHub detects no license file, PyPI reads "BSD", and the sdist ships no license file, so the package installs `README.rst` as its license statement |
+| C2 | python-quimb optdepends name `pyton-plotly` | Fixed in `66086ca`: `python-plotly` (extra). The class scan over the nine recipes found python-cotengrust and python-kahypar in python-cotengra's optdepends, absent from the sync repositories and the AUR (RPC search, 2026-12-04); both move into a comment, the form python-quimb already used |
+| C3 | The python-lineprofiler nvchecker file tracks PyPI while the recipe downloads the GitHub archive of tag `v$pkgver` | Fixed in `db320d9`: GitHub tags (`use_max_tag`, prefix `v`). The scan of all nine nvchecker files against their `source=()` found no other mismatch; the other recipes all declare SPDX identifiers |
