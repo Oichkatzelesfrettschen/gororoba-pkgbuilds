@@ -204,6 +204,7 @@ python-qiskit-waveform-sim	workspace-infrastructure (private)	packaging/python-q
 python-qiskit	workspace-infrastructure (private)	packaging/python-qiskit	99a76ed	2026-11-24T18:55:27Z
 python-quantum-al	workspace-infrastructure (private)	packaging/python-quantum-al	99a76ed	2026-11-24T18:55:27Z
 python-qubasic	workspace-infrastructure (private)	packaging/python-qubasic	99a76ed	2026-11-24T18:55:27Z
+python-quimb	AUR	python-quimb	7b9ab4a53fc3a86dca6ad334de3b789e35aaf336	2026-12-04T01:16:02Z
 python-qutip	AUR	python-qutip	3da715bc4f8c146fcb9a403545b26a84158de16f	2026-11-24T23:05:04Z
 python-qwasm	new	-	-	2026-11-24T23:06:00Z
 python-redshift-connector	workspace-infrastructure (private)	packaging/python-redshift-connector	99a76ed	2026-11-24T18:55:27Z
