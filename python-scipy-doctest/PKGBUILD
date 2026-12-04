@@ -29,13 +29,15 @@ prepare() {
     # scipy_doctest 2.2.0 pins flit_core<4, which excludes the python-flit-core 4.2.0 in the
     # repositories; the flit_core.buildapi it calls is unchanged for this project.
     sed -i 's/"flit_core >=3.2,<4"/"flit_core >=3.2"/' $_dir/pyproject.toml
-    # The plugin reads --doctest-modules in pytest_ignore_collect and pytest_collection_modifyitems.
-    # That option exists only while pytest's builtin doctest plugin is loaded, so a session
-    # started with -p no:doctest (xdoctest's own test suite runs such sessions) ends in an
-    # INTERNALERROR under pytest 9. A default of False keeps the plugin inactive there.
-    sed -i 's/config\.getoption("--doctest-modules")/config.getoption("--doctest-modules", False)/' \
-        $_dir/scipy_doctest/plugin.py
-    ! grep -q 'getoption("--doctest-modules")' $_dir/scipy_doctest/plugin.py
+    # Pytest registers --doctest-modules only while its builtin doctest plugin is loaded. The
+    # plugin reads it without a default in pytest_ignore_collect and pytest_collection_modifyitems,
+    # so a session started with -p no:doctest (as xdoctest's test suite runs them) ends in
+    # ValueError "no option named '--doctest-modules'" from getoption, reported as INTERNALERROR
+    # or a usage error (measured, pytest 9.2.0). The default turns off only those two branches.
+    sed -i 's/config\.getoption("--doctest-modules")/config.getoption("--doctest-modules", False)/g' \
+        "$_dir/scipy_doctest/plugin.py"
+    [ "$(grep -c 'config.getoption("--doctest-modules", False)' "$_dir/scipy_doctest/plugin.py")" = 2 ]
+    [ "$(grep -c -E "getoption\(['\"]--doctest-modules['\"]\)" "$_dir/scipy_doctest/plugin.py" || true)" = 0 ]
 }
 
 build() {
@@ -50,10 +52,12 @@ check() {
     mv scipy_doctest/tests .
     rm -rf scipy_doctest
     test-env/bin/python -P -m pytest -o addopts="" --pyargs scipy_doctest
-    # The installed plugin stays inactive in a session without the builtin doctest plugin.
+    # A session without the builtin doctest plugin collects and passes. Autoload is off and the
+    # plugin is named, so the session loads this wheel's plugin whatever the environment sets.
     mkdir -p no-doctest-session
     printf 'def test_ok():\n    assert True\n' >no-doctest-session/test_ok.py
-    test-env/bin/python -P -m pytest -o addopts="" -p no:doctest no-doctest-session
+    PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTEST_ADDOPTS= test-env/bin/python -P -m pytest -o addopts="" \
+        -p scipy_doctest.plugin -p no:doctest no-doctest-session
 }
 
 package() {
