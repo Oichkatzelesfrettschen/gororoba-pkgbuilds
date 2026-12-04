@@ -19,6 +19,7 @@ python-boltons
 python-cirq
 python-cmsis-pack-manager
 python-cotengra
+python-cytoolz
 python-dicom2nifti
 python-docplex
 python-duet
