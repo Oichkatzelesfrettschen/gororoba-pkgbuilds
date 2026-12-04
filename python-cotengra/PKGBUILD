@@ -49,7 +49,7 @@ check() {
    rm -rf $_name/cotengra
    # test_plot_alt raises TypeError at cotengra/plot.py:1133 (len() of an int key): a library defect
    PYTHONPATH="$PWD/test_dir/usr/lib/python$python_version/site-packages" pytest -v $_name/tests \
-       --deselect $_name/tests/test_tree.py::test_plot_alt
+       --deselect tests/test_tree.py::test_plot_alt
 }
 
 package() {
