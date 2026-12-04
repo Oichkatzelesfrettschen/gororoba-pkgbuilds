@@ -25,7 +25,7 @@ pkgbase = python-quimb
 	optdepends = python-matplotlib: for plotting
 	optdepends = python-mpi4py: support for solvers using MPI
 	optdepends = python-networkx: for computing distances between pairs of qubits
-	optdepends = pyton-plotly: for plotting
+	optdepends = python-plotly: for plotting
 	optdepends = python-pygraphviz: for plotting
 	source = quimb::git+https://github.com/jcmgray/quimb.git#tag=v1.16.0
 	b2sums = d271f1f7c9250e47f17bd2925c4468e68083d47389745d4cc1255a5e22f9d41430d44e1b8c24a079e7ec04b8d5d70562959c51effdb39fd597cfc1efcabce6d6

@@ -35,7 +35,7 @@ optdepends=(
     "python-matplotlib: for plotting"
     "python-mpi4py: support for solvers using MPI"
     "python-networkx: for computing distances between pairs of qubits"
-    "pyton-plotly: for plotting"
+    "python-plotly: for plotting"
     "python-pygraphviz: for plotting"
 )
 checkdepends=(python-pytest)
