@@ -136,6 +136,7 @@ python-kagglehub	workspace-infrastructure (private)	packaging/python-kagglehub	9
 python-kagglesdk	workspace-infrastructure (private)	packaging/python-kagglesdk	99a76ed	2026-11-24T18:55:27Z
 python-kingdon	workspace-infrastructure (private)	packaging/python-kingdon	99a76ed	2026-11-24T18:55:27Z
 python-langchain-oracledb	workspace-infrastructure (private)	packaging/python-langchain-oracledb	99a76ed	2026-11-24T18:55:27Z
+python-lineprofiler	AUR	python-lineprofiler	85366526cc785ebbf1e7f46f46ea70134dcc32a1	2026-12-04T01:16:06Z
 python-localstack	workspace-infrastructure (private)	packaging/python-localstack	99a76ed	2026-11-24T18:55:27Z
 python-lzfse	PKGBUILDS	python-lzfse	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 python-mathdunders	workspace-infrastructure (private)	packaging/python-mathdunders	99a76ed	2026-11-24T18:55:27Z
