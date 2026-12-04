@@ -1,0 +1,5 @@
+[python-cmsis-pack-manager]
+source = "git"
+git = "https://github.com/pyocd/cmsis-pack-manager.git"
+prefix = "v"
+include_regex = "^v[0-9.]+$"

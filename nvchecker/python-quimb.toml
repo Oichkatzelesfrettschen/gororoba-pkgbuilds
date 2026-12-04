@@ -1,0 +1,5 @@
+[python-quimb]
+source = "git"
+git = "https://github.com/jcmgray/quimb.git"
+prefix = "v"
+exclude_regex = "(alpha|beta|rc|dev)"
