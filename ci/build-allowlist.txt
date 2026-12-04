@@ -20,6 +20,7 @@ python-cirq
 python-cmsis-pack-manager
 python-cotengra
 python-cytoolz
+python-dicom2nifti
 python-docplex
 python-duet
 python-eigenkit
@@ -36,6 +37,7 @@ python-kagglehub
 python-kagglesdk
 python-kingdon
 python-lineprofiler
+python-nibabel
 python-numdifftools
 python-openfermion
 python-openqasm3

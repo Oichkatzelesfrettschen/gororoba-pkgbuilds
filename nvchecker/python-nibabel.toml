@@ -1,0 +1,4 @@
+[python-nibabel]
+source = "pypi"
+pypi = "nibabel"
+exclude_regex = "(alpha|beta|rc|dev)"
