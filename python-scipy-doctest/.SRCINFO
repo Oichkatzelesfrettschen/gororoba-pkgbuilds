@@ -1,7 +1,7 @@
 pkgbase = python-scipy-doctest
 	pkgdesc = Floating-point aware doctesting
 	pkgver = 2.2.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/scipy/scipy_doctest
 	arch = any
 	license = BSD-3-Clause
