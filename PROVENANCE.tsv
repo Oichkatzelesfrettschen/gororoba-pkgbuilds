@@ -107,6 +107,7 @@ python-cirq-web	AUR	python-cirq	5829330bf5b9427c0f2c6f843623e08dd95d16a7	2026-11
 python-cirq	AUR	python-cirq	5829330bf5b9427c0f2c6f843623e08dd95d16a7	2026-11-24T23:05:04Z
 python-clifford	workspace-infrastructure (private)	packaging/python-clifford	99a76ed	2026-11-24T18:55:27Z
 python-cm-time	workspace-infrastructure (private)	packaging/python-cm-time	99a76ed	2026-11-24T18:55:27Z
+python-cmsis-pack-manager	AUR	python-cmsis-pack-manager	99426847bb133f427d22be49de716801aa0bfb77	2026-12-04T01:16:03Z
 python-constructs	workspace-infrastructure (private)	packaging/python-constructs	99a76ed	2026-11-24T18:55:27Z
 python-cotengra	AUR	python-cotengra	ab48180f1598d9872c26dfe04a6593cd9de4d9dd	2026-12-04T01:15:52Z
 python-cuquantum	workspace-infrastructure (private)	packaging/python-cuquantum	99a76ed	2026-11-24T18:55:27Z
