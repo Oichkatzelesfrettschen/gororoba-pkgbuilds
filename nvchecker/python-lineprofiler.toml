@@ -1,0 +1,6 @@
+[python-lineprofiler]
+source = "github"
+github = "pyutils/line_profiler"
+use_max_tag = true
+prefix = "v"
+exclude_regex = "(alpha|beta|rc|dev)"

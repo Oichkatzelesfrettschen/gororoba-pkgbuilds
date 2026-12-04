@@ -1,0 +1,5 @@
+[python-xdoctest]
+source = "git"
+git = "https://github.com/Erotemic/xdoctest.git"
+prefix = "v"
+exclude_regex = "(alpha|beta|rc|dev)"

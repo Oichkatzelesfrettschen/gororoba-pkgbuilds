@@ -77,11 +77,13 @@ physx-sdk	PKGBUILDS	local/physx-sdk	d7f155862f7d7930cd23e684af2fb0334a78ce32	202
 picotool	PKGBUILDS	picotool	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 planck-stack	workspace-infrastructure (private)	packaging/planck-stack	99a76ed	2026-11-24T18:55:27Z
 psptool-git	PKGBUILDS	psptool-git	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
+python-algopy	AUR	python-algopy	31ccd54f7bbc1303430f344cd1ec0f6884f87b6f	2026-12-04T01:16:07Z
 python-amazon-braket-default-simulator	workspace-infrastructure (private)	packaging/python-amazon-braket-default-simulator	99a76ed	2026-11-24T18:55:27Z
 python-amazon-braket-schemas	workspace-infrastructure (private)	packaging/python-amazon-braket-schemas	99a76ed	2026-11-24T18:55:27Z
 python-amazon-braket-sdk	workspace-infrastructure (private)	packaging/python-amazon-braket-sdk	99a76ed	2026-11-24T18:55:27Z
 python-amazon-ion	workspace-infrastructure (private)	packaging/python-amazon-ion	99a76ed	2026-11-24T18:55:27Z
 python-asyncio-atexit	new	-	-	2026-11-24T23:05:46Z
+python-autoray	AUR	python-autoray	21137f5590ddec2c4411beaccca7e753a83e9097	2026-12-04T01:15:48Z
 python-aws-bedrock-token-generator	workspace-infrastructure (private)	packaging/python-aws-bedrock-token-generator	99a76ed	2026-11-24T18:55:27Z
 python-aws-cdk-asset-awscli-v1	workspace-infrastructure (private)	packaging/python-aws-cdk-asset-awscli-v1	99a76ed	2026-11-24T18:55:27Z
 python-aws-cdk-asset-node-proxy-agent-v6	workspace-infrastructure (private)	packaging/python-aws-cdk-asset-node-proxy-agent-v6	99a76ed	2026-11-24T18:55:27Z
@@ -106,7 +108,9 @@ python-cirq-pasqal	AUR	python-cirq	5829330bf5b9427c0f2c6f843623e08dd95d16a7	2026
 python-cirq-web	AUR	python-cirq	5829330bf5b9427c0f2c6f843623e08dd95d16a7	2026-11-24T23:05:04Z
 python-clifford	workspace-infrastructure (private)	packaging/python-clifford	99a76ed	2026-11-24T18:55:27Z
 python-cm-time	workspace-infrastructure (private)	packaging/python-cm-time	99a76ed	2026-11-24T18:55:27Z
+python-cmsis-pack-manager	AUR	python-cmsis-pack-manager	99426847bb133f427d22be49de716801aa0bfb77	2026-12-04T01:16:03Z
 python-constructs	workspace-infrastructure (private)	packaging/python-constructs	99a76ed	2026-11-24T18:55:27Z
+python-cotengra	AUR	python-cotengra	ab48180f1598d9872c26dfe04a6593cd9de4d9dd	2026-12-04T01:15:52Z
 python-cuquantum	workspace-infrastructure (private)	packaging/python-cuquantum	99a76ed	2026-11-24T18:55:27Z
 python-cytoolz	workspace-infrastructure (private)	packaging/python-cytoolz	99a76ed	2026-11-24T18:55:27Z
 python-dicom2nifti	new	-	-	2026-11-30T03:50:00Z
@@ -134,12 +138,14 @@ python-kagglehub	workspace-infrastructure (private)	packaging/python-kagglehub	9
 python-kagglesdk	workspace-infrastructure (private)	packaging/python-kagglesdk	99a76ed	2026-11-24T18:55:27Z
 python-kingdon	workspace-infrastructure (private)	packaging/python-kingdon	99a76ed	2026-11-24T18:55:27Z
 python-langchain-oracledb	workspace-infrastructure (private)	packaging/python-langchain-oracledb	99a76ed	2026-11-24T18:55:27Z
+python-lineprofiler	AUR	python-lineprofiler	85366526cc785ebbf1e7f46f46ea70134dcc32a1	2026-12-04T01:16:06Z
 python-localstack	workspace-infrastructure (private)	packaging/python-localstack	99a76ed	2026-11-24T18:55:27Z
 python-lzfse	PKGBUILDS	python-lzfse	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 python-mathdunders	workspace-infrastructure (private)	packaging/python-mathdunders	99a76ed	2026-11-24T18:55:27Z
 python-merlinquantum	workspace-infrastructure (private)	packaging/python-merlinquantum	99a76ed	2026-11-24T18:55:27Z
 python-mthree	workspace-infrastructure (private)	packaging/python-mthree	99a76ed	2026-11-24T18:55:27Z
 python-nibabel	new	-	-	2026-11-30T03:50:00Z
+python-numdifftools	AUR	python-numdifftools	7ec573a073af5e5e372009edac7c9efd0fcd9e52	2026-12-04T01:16:08Z
 python-numpy-flint-arb	workspace-infrastructure (private)	packaging/python-numpy-flint-arb	99a76ed	2026-11-24T18:55:27Z
 python-numpy-quaddtype	workspace-infrastructure (private)	packaging/python-numpy-quaddtype	99a76ed	2026-11-24T18:55:27Z
 python-numpy-quaddtype-git	workspace-infrastructure (private)	packaging/python-numpy-quaddtype-git	99a76ed	2026-11-24T18:55:27Z
@@ -204,6 +210,7 @@ python-qiskit-serverless	workspace-infrastructure (private)	packaging/python-qis
 python-qiskit-waveform-sim	workspace-infrastructure (private)	packaging/python-qiskit-waveform-sim	99a76ed	2026-11-24T18:55:27Z
 python-quantum-al	workspace-infrastructure (private)	packaging/python-quantum-al	99a76ed	2026-11-24T18:55:27Z
 python-qubasic	workspace-infrastructure (private)	packaging/python-qubasic	99a76ed	2026-11-24T18:55:27Z
+python-quimb	AUR	python-quimb	7b9ab4a53fc3a86dca6ad334de3b789e35aaf336	2026-12-04T01:16:02Z
 python-qutip	AUR	python-qutip	3da715bc4f8c146fcb9a403545b26a84158de16f	2026-11-24T23:05:04Z
 python-qwasm	new	-	-	2026-11-24T23:06:00Z
 python-redshift-connector	workspace-infrastructure (private)	packaging/python-redshift-connector	99a76ed	2026-11-24T18:55:27Z
@@ -222,6 +229,8 @@ python-tensornetwork	new	-	-	2026-11-24T23:06:00Z
 python-torch-tensorrt-cp314	workspace-infrastructure (private)	packaging/python-torch-tensorrt-cp314	99a76ed	2026-11-24T18:55:27Z
 python-typedunits	AUR	python-typedunits	a7acf3ede41062782fbbd13576c1bec586036ac6	2026-11-24T23:05:04Z
 python-types-array-api	workspace-infrastructure (private)	packaging/python-types-array-api	99a76ed	2026-11-24T18:55:27Z
+python-ubelt	AUR	python-ubelt	6479e348a5ccffd20248989e2432d550ee7b48c4	2026-12-04T01:16:05Z
+python-xdoctest	AUR	python-xdoctest	8ad6f78bce6e51f641a36a7837a220a362e7ca3a	2026-12-04T01:16:04Z
 python-zendriver	new	-	-	2026-11-24T23:05:46Z
 qbraid-stack	workspace-infrastructure (private)	packaging/qbraid-stack	99a76ed	2026-11-24T18:55:27Z
 qcsuper	PKGBUILDS	qcsuper	6ae84a5e582139c6515451b297f02a256818eb1e	2026-11-24T18:54:38Z

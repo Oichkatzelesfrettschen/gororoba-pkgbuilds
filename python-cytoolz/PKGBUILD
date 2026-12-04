@@ -3,7 +3,7 @@
 pkgname=python-cytoolz
 _pkg=cytoolz
 pkgver=1.2.0
-# pkgrel 3 replaces the distribution build 1.1.0-2.1, whose dist-info reads
+# Version 1.2.0 replaces the distribution build 1.1.0-2.1, whose dist-info reads
 # version 0.0.1 and fails quimb's requirement in `pip check`.
 pkgrel=1
 pkgdesc="Cython implementation of the toolz functional utilities"
