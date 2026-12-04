@@ -10,7 +10,9 @@ url="https://github.com/jcmgray/${_base}"
 license=(Apache-2.0)
 depends=(python)
 makedepends=(python-build python-installer python-hatch-vcs python-wheel)
-checkdepends=(python-pytest python-dask python-tensorflow python-pytorch python-jax python-sparse)
+# python-sparse is in no Arch or CachyOS repository; tests/conftest.py skips each backend whose
+# module is absent.
+checkdepends=(python-pytest python-dask python-tensorflow python-pytorch python-jax)
 optdepends=('python-matplotlib: for visualizations'
   'python-networkx: for computational graph drawing'
   'python-pygraphviz: for graph layouts')
