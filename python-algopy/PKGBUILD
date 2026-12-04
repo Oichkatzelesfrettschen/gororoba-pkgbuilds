@@ -9,7 +9,7 @@ pkgver=0.7.2
 pkgrel=1
 arch=(any)
 url="https://pythonhosted.org/${_base}"
-license=('custom')
+license=('BSD-3-Clause')
 depends=(python-scipy)
 makedepends=(python-build python-installer python-setuptools python-wheel)
 source=(https://pypi.org/packages/source/${_base::1}/${_base}/${_base}-${pkgver}.tar.gz)
@@ -23,4 +23,7 @@ build() {
 package() {
   cd ${_base}-${pkgver}
   PYTHONPYCACHEPREFIX="${PWD}/.cache/cpython/" python -m installer --destdir="${pkgdir}" dist/*.whl
+  # The sdist ships no license file; README.rst states the license (the 2009
+  # opensource.org BSD template, three clauses) under its Licence heading.
+  install -Dm644 README.rst -t "${pkgdir}/usr/share/licenses/${pkgname}"
 }
