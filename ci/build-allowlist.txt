@@ -45,10 +45,7 @@ python-pubchempy
 python-py-build-cmake
 python-pybase64
 python-pycrate
-python-pylink-square
-python-pyocd
 python-pyomo
-python-pypdfium2
 python-pyscf
 python-pytket
 python-pyutilib
