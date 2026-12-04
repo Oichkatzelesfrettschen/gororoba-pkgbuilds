@@ -13,7 +13,7 @@ pkgbase = python-dicom2nifti
 	depends = python
 	depends = python-nibabel
 	depends = python-numpy
-	depends = python-pydicom
+	depends = python-pydicom>=3.0.0
 	depends = python-scipy
 	source = python-dicom2nifti-2.6.2.tar.gz::https://files.pythonhosted.org/packages/26/3a/88d1339ccdf51d2547d4b4b9f511d8a80be989961878b3773fd2a4396c88/dicom2nifti-2.6.2.tar.gz
 	sha256sums = 2a421efeacf1616a932f41047e588477b5de72fd2d90aa15b49dcc8f1e4ea544

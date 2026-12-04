@@ -8,9 +8,10 @@ pkgdesc="Read and write access to common neuroimaging and medical imaging file f
 arch=('any')
 url="https://nipy.org/nibabel/"
 license=('MIT')
-depends=('python' 'python-numpy' 'python-packaging')
+depends=('python' 'python-numpy>=2.0' 'python-packaging>=20')
 optdepends=(
   'python-h5py: MINC2 and HDF5 support'
+  'python-matplotlib: OrthoSlicer3D viewer'
   'python-pillow: DICOM filesystem image support'
   'python-pydicom: DICOM reading support'
   'python-scipy: SPM and PAR/REC affine utilities'
@@ -26,7 +27,11 @@ build() {
 
 check() {
 	cd "$_pkg-$pkgver"
-	python -c "import nibabel; print(nibabel.__version__)"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	PYTHONPATH="$srcdir/check-root$_site" python -c "import sys, nibabel; print(nibabel.__file__, nibabel.__version__); sys.exit(nibabel.__version__ != '$pkgver' or not nibabel.__file__.startswith('$srcdir/check-root'))"
 }
 
 package() {
