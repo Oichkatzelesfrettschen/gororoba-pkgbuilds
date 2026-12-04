@@ -39,6 +39,8 @@ checkout) holds the shared rules; this file governs where the two differ.
 
 ## Landing
 
-Pull request, CI green, merge commit by the owner. Commit subjects read
+Pull request, CI green, the hosted Codex round answered, then a merge commit
+that the agent session makes (owner ruling of 2026-12-03); squash and rebase
+merges stay unused. Commit subjects read
 `component: mechanism`; commits and pull requests carry no AI attribution.
 Text is emoji-free American English.
