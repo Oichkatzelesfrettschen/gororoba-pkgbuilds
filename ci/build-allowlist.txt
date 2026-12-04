@@ -15,6 +15,7 @@ python-amazon-ion
 python-asyncio-atexit
 python-boltons
 python-cirq
+python-dicom2nifti
 python-docplex
 python-duet
 python-eigenkit
@@ -30,6 +31,7 @@ python-jupytext
 python-kagglehub
 python-kagglesdk
 python-kingdon
+python-nibabel
 python-openfermion
 python-openqasm3
 python-openquantum-sdk
