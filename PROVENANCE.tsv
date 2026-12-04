@@ -77,6 +77,7 @@ physx-sdk	PKGBUILDS	local/physx-sdk	d7f155862f7d7930cd23e684af2fb0334a78ce32	202
 picotool	PKGBUILDS	picotool	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 planck-stack	workspace-infrastructure (private)	packaging/planck-stack	99a76ed	2026-11-24T18:55:27Z
 psptool-git	PKGBUILDS	psptool-git	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
+python-algopy	AUR	python-algopy	31ccd54f7bbc1303430f344cd1ec0f6884f87b6f	2026-12-04T01:16:07Z
 python-amazon-braket-default-simulator	workspace-infrastructure (private)	packaging/python-amazon-braket-default-simulator	99a76ed	2026-11-24T18:55:27Z
 python-amazon-braket-schemas	workspace-infrastructure (private)	packaging/python-amazon-braket-schemas	99a76ed	2026-11-24T18:55:27Z
 python-amazon-braket-sdk	workspace-infrastructure (private)	packaging/python-amazon-braket-sdk	99a76ed	2026-11-24T18:55:27Z
