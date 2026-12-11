@@ -105,6 +105,10 @@ not use a chroot.
     python-oci-openai and python-ocifs are present and belong to no group.
   - hypercomplex (algebra, engine, eigenkit): python-hypercomplex-algebra,
     python-hypercomplex-engine and python-eigenkit are all present.
+  - spice (cspice, python-spiceypy): both present. cspice names its SONAME
+    after pkgver (libcspice.so.N) and provides libcspice.so=N; python-spiceypy
+    depends on that soname, so every cspice bump rebuilds python-spiceypy in
+    the same pull request.
 
 ## Tiers
 
