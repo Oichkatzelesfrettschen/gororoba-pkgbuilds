@@ -52,16 +52,26 @@ and nvchecker rows, the scrub check, and the build order with pyvo before astroq
 | The extensions are built against the container's NumPy and may refuse an older NumPy 2 | grok 6 | Refuted for HEALPix (astropy_healpix/setup_package.py:41 sets NPY_TARGET_VERSION to NPY_2_0_API_VERSION, the declared floor). photutils sets no target; hypothesis: the default feature version of NumPy's headers trails the release that builds, not measured |
 | A Python minor upgrade breaks the two cp314 wheels until a rebuild | Carbon 6, muse 5 | Boundary: true of every compiled python-* recipe here; the planned toolchain watch (D-012) owns it |
 | source=() names the tarballs without a pkgname prefix | Carbon 6 | Boundary: valid, and the four names are unique in SRCDEST |
+| The SPDX identity of the VAO, Regents and NumPy texts rests on unread texts | muse claim 3 | Confirmed by reading the 2.0.1 and 1.10.0 sdists: the VAO notice, the Regents header (clauses 1, 2 and 4 of the original four, the advertising clause absent), the NumPy header and the astrometry.net license are each a three-clause BSD text |
+| check() reads no package data | Carbon 2 | Boundary: the file list of each wheel is upstream's declaration; the astroquery import reads its CITATION file (astroquery/__init__.py:27), and no check enumerates data files |
+| namcap reads each PKGBUILD and never a built package | Carbon 6 | Boundary: the srcinfo-namcap job is repository-wide; the one dependency it could have caught here is the linkage row above. A package-level namcap is a change to CI, outside this one |
+| Files left by pip under site-packages conflict at install | Carbon 6 | Boundary: pacman stops on the conflict, which is its purpose |
+| A user-site copy shadows the installed package; submodules outside the check stay unexercised | muse 5 | Boundary: check() sets HOME to an empty directory, so the build reads no user site; precedence on an installed system is Python's. The check imports a subset by design |
+| readiness-gate.sh prints held:NAME<VER for an unmet upper bound, a label that reads as a floor | Carbon claim 4 | Boundary: the gate exits 1 and holds the bump (scripts/readiness-gate.sh:106); the label is outside this change |
 | Eleven allowlist names have no recipe directory, and docs/package-update-ci.md calls the allowlist the hosted list | muse 6, grok 3 | Boundary: the names are inert, since build-plan.sh greps the allowlist for changed directories and no script reads it as a list of paths (traced by all three readers); they leave this state when the closure recipes land |
 
-Reader conditions: the opencode runner refused glm-5.4 at an 83 percent monthly allowance against its ceiling of 79,
+Reader conditions: the Carbon run ended with exit 5 of the review script, a change of tree state during the read:
+a branch for the closure recipes was created in the same repository meanwhile; its report is complete. The opencode
+runner refused glm-5.4 at an 83 percent monthly allowance against its ceiling of 79,
 and ran muse at its default effort after refusing the three higher settings for the same reason; muse had no shell.
+The owner then chose to land on the three reports (2026-12-11).
 All three reports found the sdist digests, the runtime floors, the bounded makedepends, the formats of the
 allowlist, PROVENANCE and nvchecker rows and the installed notices sound.
 
 ## Validation
 
-Hosted CI, six jobs pass at each head: 4355a90 (run 48701106045) and ad3b518 (run 48705572215). At ad3b518 the build
+Hosted CI, six jobs pass at each head: 4355a90 (run 48701106045), ad3b518 (run 48705572215) and 56bc390 (run
+48706926517). At ad3b518 and at 56bc390 the build
 job prints "Starting check()" for each recipe, each import path lies under the scratch root with the recipe's
 version, and four lines read "recipe NAME built". The linkage measurement above is the one build outside hosted
 CI.
