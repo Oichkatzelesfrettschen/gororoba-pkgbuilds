@@ -1,0 +1,50 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-pyavm
+_pkg=pyavm
+pkgver=0.9.10
+pkgrel=1
+pkgdesc="Parse and write Astronomy Visualization Metadata in images"
+arch=('any')
+url="https://github.com/astrofrog/pyavm"
+license=('MIT')
+depends=('python')
+optdepends=(
+  'python-astropy: WCS and FITS header conversion'
+  'python-numpy: array handling for WCS conversion'
+  'python-pillow: image validation after embedding'
+)
+makedepends=('python-build' 'python-hatch-vcs' 'python-hatchling' 'python-installer')
+source=("https://files.pythonhosted.org/packages/source/p/$_pkg/$_pkg-$pkgver.tar.gz")
+sha256sums=('7f607ec2d0ce73204d14eee5c545f420d4f5b7ac3f5927a7add78172f9906dc1')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+from importlib.metadata import version
+import pyavm
+avm = pyavm.AVM()
+avm.Creator = 'check'
+ok = b'check' in avm.to_xml()
+print(pyavm.__file__, version('pyavm'))
+sys.exit(version('pyavm') != '$pkgver' or not pyavm.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	# LICENSE carries the PyAVM license and the license of the AVM library
+	# whose code PyAVM adapts.
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
