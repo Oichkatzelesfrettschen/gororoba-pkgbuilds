@@ -5,6 +5,7 @@ pkgbase = python-numcodecs
 	url = https://github.com/zarr-developers/numcodecs
 	arch = x86_64
 	license = MIT
+	license = LicenseRef-HDF-Group
 	makedepends = cython>=3.1
 	makedepends = meson>=1.6.0
 	makedepends = meson-python>=0.17
@@ -12,7 +13,6 @@ pkgbase = python-numcodecs
 	makedepends = pkgconf
 	makedepends = python-build
 	makedepends = python-installer
-	makedepends = python-numpy>=2
 	makedepends = python-setuptools-scm>=6.2
 	depends = python
 	depends = python-numpy>=2.0
