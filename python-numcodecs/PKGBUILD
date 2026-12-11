@@ -1,0 +1,69 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-numcodecs
+_pkg=numcodecs
+pkgver=0.17.1
+pkgrel=1
+pkgdesc="Buffer compression and transformation codecs for chunked array storage"
+arch=('x86_64')
+url="https://github.com/zarr-developers/numcodecs"
+license=('MIT')
+depends=('python' 'python-numpy>=2.0' 'python-typing_extensions' 'blosc' 'lz4' 'zstd' 'glibc')
+optdepends=(
+  'python-crc32c: CRC-32C checksum codec'
+  'python-google-crc32c: CRC-32C checksum codec'
+  'python-msgpack: MsgPack codec'
+)
+makedepends=(
+  'cython>=3.1'
+  'meson>=1.6.0'
+  'meson-python>=0.17'
+  'ninja'
+  'pkgconf'
+  'python-build'
+  'python-installer'
+  'python-numpy>=2'
+  'python-setuptools-scm>=6.2'
+)
+source=("https://files.pythonhosted.org/packages/source/n/$_pkg/$_pkg-$pkgver.tar.gz")
+sha256sums=('5069dc01b0087c6135cbb3b043707aaf927c992fcd325248d15d907c51dd3747')
+
+build() {
+	cd "$_pkg-$pkgver"
+	# The system libraries replace the vendored blosc, lz4 and zstd copies,
+	# whose license texts the sdist leaves out (zstd) or scatters; their
+	# packages carry the notices. gitversion.py reads the version through
+	# setuptools-scm, which has no git metadata here.
+	SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation \
+		-Csetup-args=-Dsystem_blosc=enabled \
+		-Csetup-args=-Dsystem_lz4=enabled \
+		-Csetup-args=-Dsystem_zstd=enabled
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+from importlib.metadata import version
+import numpy as np
+import numcodecs
+from numcodecs import Blosc, LZ4, Zstd
+import numcodecs.blosc
+data = np.arange(1000, dtype='<i4')
+codecs = (Blosc(cname='zstd', clevel=3), Zstd(level=1), LZ4())
+ok = all(np.array_equal(np.frombuffer(bytes(c.decode(c.encode(data))), dtype='<i4'), data) for c in codecs)
+ok = ok and numcodecs.blosc.__file__.startswith(os.environ['CHECK_ROOT'])
+print(numcodecs.__file__, version('numcodecs'))
+sys.exit(version('numcodecs') != '$pkgver' or not numcodecs.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
