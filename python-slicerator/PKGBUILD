@@ -24,15 +24,25 @@ check() {
 	mkdir -p "$srcdir/check-home"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
-	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 	cd "$srcdir"
-	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
 from importlib.metadata import version
+
 import slicerator
+
 frames = slicerator.Slicerator.from_func(lambda i: i * i, length=10)
 ok = list(frames[2:5]) == [4, 9, 16]
-print(slicerator.__file__, version('slicerator'))
-sys.exit(version('slicerator') != '$pkgver' or not slicerator.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+print(slicerator.__file__, version("slicerator"))
+sys.exit(
+    version("slicerator") != os.environ["PKGVER"]
+    or not slicerator.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
 }
 
 package() {
