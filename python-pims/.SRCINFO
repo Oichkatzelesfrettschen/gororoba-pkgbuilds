@@ -5,6 +5,7 @@ pkgbase = python-pims
 	url = https://github.com/soft-matter/pims
 	arch = any
 	license = BSD-3-Clause
+	license = MIT
 	makedepends = python-build
 	makedepends = python-installer
 	makedepends = python-setuptools
