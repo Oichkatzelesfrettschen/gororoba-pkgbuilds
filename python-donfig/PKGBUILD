@@ -7,7 +7,7 @@ pkgrel=1
 pkgdesc="Python package for configuring a python package"
 arch=('any')
 url="https://github.com/pytroll/donfig"
-license=('MIT' 'BSD-3-Clause')
+license=('MIT')
 depends=('python' 'python-yaml')
 makedepends=('python-build' 'python-installer' 'python-setuptools>=62.6' 'python-versioneer' 'python-wheel')
 source=("https://files.pythonhosted.org/packages/source/d/$_pkg/$_pkg-$pkgver.tar.gz")
