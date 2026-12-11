@@ -44,4 +44,7 @@ package() {
 	python -m installer --destdir="$pkgdir" dist/*.whl
 	install -Dm644 LICENSE.rst "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 	install -Dm644 licenses/ASTROPY_LICENSE.rst "$pkgdir/usr/share/licenses/$pkgname/LICENSE.astropy"
+	# licenses/LICENSE.rst is the notice of the Virtual Astronomical Observatory
+	# code pyvo derives from; the wheel's metadata carries the root license alone.
+	install -Dm644 licenses/LICENSE.rst "$pkgdir/usr/share/licenses/$pkgname/LICENSE.vao"
 }

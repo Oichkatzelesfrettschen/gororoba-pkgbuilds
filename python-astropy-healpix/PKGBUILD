@@ -20,6 +20,16 @@ makedepends=(
 source=("https://files.pythonhosted.org/packages/source/a/astropy-healpix/$_pkg-$pkgver.tar.gz")
 sha256sums=('0e3f1c94064c45da779900cb90c938df7aef99a924abb23eeb893b16540e77e6')
 
+# _header_notice FILE FIRST-LINE NAME: install the license comment of FILE,
+# from the line holding FIRST-LINE to the end of that comment, as LICENSE.NAME.
+_header_notice() {
+	sed -n "/$2/,/\*\//p" "$1" |
+		sed -e '/\*\//d' -e 's/^ \* \{0,1\}//' -e 's/^ \*$//' >"$srcdir/LICENSE.$3"
+	grep -q 'Redistributions in binary form' "$srcdir/LICENSE.$3"
+	tr '\n' ' ' <"$srcdir/LICENSE.$3" | grep -q 'ADVISED OF THE POSSIBILITY OF SUCH DAMAGE\.'
+	install -Dm644 "$srcdir/LICENSE.$3" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.$3"
+}
+
 build() {
 	cd "$_pkg-$pkgver"
 	python -m build --wheel --no-isolation
@@ -48,11 +58,9 @@ package() {
 	python -m installer --destdir="$pkgdir" dist/*.whl
 	install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 	install -Dm644 cextern/astrometry.net/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.astrometry.net"
-	# _core.c compiles cextern/numpy/ieee754.h, whose header comment is the only
-	# copy of the NumPy notice its binary-redistribution clause requires.
-	sed -n '/Copyright (c) 2005-2017, NumPy Developers/,/\*\//p' cextern/numpy/ieee754.h |
-		sed -e '/\*\//d' -e 's/^ \* \{0,1\}//' -e 's/^ \*$//' >"$srcdir/LICENSE.numpy"
-	grep -q 'Redistributions in binary form' "$srcdir/LICENSE.numpy"
-	grep -q 'EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE' "$srcdir/LICENSE.numpy"
-	install -Dm644 "$srcdir/LICENSE.numpy" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.numpy"
+	# The extension compiles cextern/numpy/ieee754.h and
+	# cextern/astrometry.net/qsort_reentrant.c, whose header comments are the
+	# only copies of the notices their binary-redistribution clauses require.
+	_header_notice cextern/numpy/ieee754.h 'Copyright (c) 2005-2017, NumPy Developers' numpy
+	_header_notice cextern/astrometry.net/qsort_reentrant.c 'Copyright (c) 1992, 1993' qsort
 }
