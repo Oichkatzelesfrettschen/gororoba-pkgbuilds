@@ -6,11 +6,13 @@ pkgbase = python-photutils
 	arch = x86_64
 	license = BSD-3-Clause
 	makedepends = cython>=3.1.2
+	makedepends = cython<4
 	makedepends = python-build
-	makedepends = python-extension-helpers
+	makedepends = python-extension-helpers>=1.4
+	makedepends = python-extension-helpers<2
 	makedepends = python-installer
-	makedepends = python-setuptools
-	makedepends = python-setuptools-scm
+	makedepends = python-setuptools>=77.0.1
+	makedepends = python-setuptools-scm>=8.2
 	depends = python
 	depends = python-astropy>=7.0
 	depends = python-numpy>=2.0
