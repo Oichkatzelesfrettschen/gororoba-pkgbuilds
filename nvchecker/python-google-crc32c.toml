@@ -1,0 +1,4 @@
+[python-google-crc32c]
+source = "pypi"
+pypi = "google-crc32c"
+exclude_regex = "(alpha|beta|rc|dev)"
