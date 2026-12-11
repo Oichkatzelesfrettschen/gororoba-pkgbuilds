@@ -1,0 +1,4 @@
+[python-zarr]
+source = "pypi"
+pypi = "zarr"
+exclude_regex = "(alpha|beta|rc|dev)"

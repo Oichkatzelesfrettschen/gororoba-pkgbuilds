@@ -1,0 +1,65 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-zarr
+_pkg=zarr
+pkgver=3.4.2
+pkgrel=1
+pkgdesc="Chunked, compressed N-dimensional arrays for Python"
+arch=('any')
+url="https://github.com/zarr-developers/zarr-python"
+license=('MIT')
+depends=(
+  'python'
+  'python-donfig>=0.8'
+  'python-google-crc32c>=1.5'
+  'python-msgspec>=0.19'
+  'python-numcodecs>=0.16.6'
+  'python-numpy>=2'
+  'python-packaging>=22.0'
+  'python-typing_extensions>=4.14'
+)
+optdepends=(
+  'python-fsspec: remote stores'
+  'python-typer: command-line interface'
+)
+makedepends=(
+  'python-build'
+  'python-hatch-vcs'
+  'python-hatchling>=1.29.0'
+  'python-installer'
+  'python-setuptools-scm>=9'
+)
+source=("https://files.pythonhosted.org/packages/source/z/$_pkg/$_pkg-$pkgver.tar.gz")
+sha256sums=('645d64f292f457120fc0ca18dbe38f665b4c21aaea38a2a88b5eead8f06f3d28')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+from importlib.metadata import version
+import numpy as np
+import zarr
+store = zarr.storage.MemoryStore()
+codecs = [zarr.codecs.ZstdCodec(level=1), zarr.codecs.Crc32cCodec()]
+array = zarr.create_array(store, shape=(100,), chunks=(10,), dtype='i4', compressors=codecs)
+array[:] = np.arange(100, dtype='i4')
+ok = bool((array[:] == np.arange(100)).all())
+print(zarr.__file__, version('zarr'))
+sys.exit(version('zarr') != '$pkgver' or not zarr.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
