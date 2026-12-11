@@ -8,15 +8,19 @@ pkgdesc="Python wrapper for the NAIF SPICE Toolkit"
 arch=('x86_64')
 url="https://github.com/AndrewAnnex/SpiceyPy"
 license=('MIT')
-depends=('python' 'python-numpy>=1.23.5' 'cspice' 'glibc')
+# The wheel's extension records DT_NEEDED libcspice.so.$_cspice, the SONAME
+# that the cspice package provides; the versioned dependency keeps pacman from
+# upgrading cspice apart from this package. It also installs the headers and
+# the libcspice.so symlink that the build needs.
+_cspice=67
+depends=('python' 'python-numpy>=1.23.5' "libcspice.so=$_cspice" 'glibc')
 makedepends=(
   'cmake'
-  'cspice'
   'cython>=3.1'
   'ninja'
   'python-build'
   'python-installer'
-  'python-numpy>=2.0'
+  'python-numpy>=2.0' # build-time bounds of [build-system]; depends keeps the runtime floor
   'python-numpy<3'
   'python-scikit-build-core'
 )
@@ -25,9 +29,16 @@ sha256sums=('bedc5ae8296094451a1ec23cefde543442dc2c086b41b9c1dbd9c07b789833e4')
 
 build() {
 	cd "$_pkg-$pkgver"
-	# CMakeLists.txt links the installed libcspice when find_library locates it
-	# and otherwise downloads CSPICE; a disconnected FetchContent turns that
-	# fallback into a configure error.
+	# CMakeLists.txt takes CSPICE from three places in this order. A prebuilt
+	# prefix named by SPICEYPY_CSPICE_PREFIX (environment or cache variable) is
+	# vendored into the wheel; the environment variable is unset here. A
+	# libcspice that find_library locates is linked in place and not vendored;
+	# the cspice package supplies it. Only when neither exists does
+	# FetchContent clone the cspice-cmake-spiceypy project from GitHub, which
+	# downloads and builds CSPICE; FETCHCONTENT_FULLY_DISCONNECTED=ON turns that
+	# fallback into a configure error. check() asserts that no libcspice ships
+	# in the wheel.
+	unset SPICEYPY_CSPICE_PREFIX
 	python -m build --wheel --no-isolation -Ccmake.define.FETCHCONTENT_FULLY_DISCONNECTED=ON
 }
 
@@ -37,18 +48,62 @@ check() {
 	mkdir -p "$srcdir/check-home"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
-	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
 	cd "$srcdir"
-	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" CSPICE_SHARED_LIB= \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import importlib
+import os
+import subprocess
+import sys
 from importlib.metadata import version
+
 import spiceypy
 from spiceypy import cyice
 from spiceypy.utils import libspicehelper
-meters = spiceypy.convrt(1.0, 'FEET', 'METERS')
-fast = cyice.convrt(1.0, 'FEET', 'METERS')
-ok = spiceypy.tkvrsn('TOOLKIT') == 'CSPICE_N0067' and abs(meters - 0.3048) < 1e-12 and abs(fast - 0.3048) < 1e-12
-print(spiceypy.__file__, version('spiceypy'), libspicehelper.libspice_path)
-sys.exit(version('spiceypy') != '$pkgver' or not spiceypy.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+
+# spiceypy.cyice is a package; the compiled extension is its cyice module.
+extension = importlib.import_module("spiceypy.cyice.cyice")
+
+root = os.environ["CHECK_ROOT"]
+system_lib = os.path.realpath("/usr/lib/libcspice.so")
+soname = os.path.basename(system_lib)
+toolkit = "CSPICE_N%04d" % int(soname.rsplit(".", 1)[1])
+
+meters = spiceypy.convrt(1.0, "FEET", "METERS")
+fast = cyice.convrt(1.0, "FEET", "METERS")
+needed = subprocess.run(
+    ["readelf", "-d", extension.__file__], capture_output=True, text=True, check=True
+).stdout
+with open("/proc/self/maps") as maps:
+    loaded = {
+        os.path.realpath(line.split(None, 5)[5].strip())
+        for line in maps
+        if "libcspice" in line
+    }
+vendored = [
+    name
+    for _, _, names in os.walk(root)
+    for name in names
+    if name.startswith("libcspice")
+]
+ok = (
+    spiceypy.tkvrsn("TOOLKIT") == toolkit
+    and abs(meters - 0.3048) <= 1e-12
+    and abs(fast - 0.3048) <= 1e-12
+    and f"Shared library: [{soname}]" in needed
+    and loaded == {system_lib}
+    and not vendored
+    and extension.__file__.endswith(".so")
+    and extension.__file__.startswith(root)
+)
+print(spiceypy.__file__, version("spiceypy"), libspicehelper.libspice_path, loaded)
+sys.exit(
+    version("spiceypy") != os.environ["PKGVER"]
+    or not spiceypy.__file__.startswith(root)
+    or not ok
+)
+EOF
 }
 
 package() {
