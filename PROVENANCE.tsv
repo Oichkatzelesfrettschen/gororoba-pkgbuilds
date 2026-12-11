@@ -118,6 +118,7 @@ python-cytoolz	workspace-infrastructure (private)	packaging/python-cytoolz	99a76
 python-dask-image	new	-	-	2026-12-11T03:30:00Z
 python-dicom2nifti	new	-	-	2026-11-30T03:50:00Z
 python-docplex	AUR	python-docplex	6857d7348dda25955de0b2af6346a067b693a99e	2026-11-24T23:10:00Z
+python-donfig	new	-	-	2026-12-11T03:30:00Z
 python-duet	new	-	-	2026-11-24T23:06:35Z
 python-eigenkit	workspace-infrastructure (private)	packaging/python-eigenkit	99a76ed	2026-11-24T18:55:27Z
 python-exqalibur	workspace-infrastructure (private)	packaging/python-exqalibur	99a76ed	2026-11-24T18:55:27Z
