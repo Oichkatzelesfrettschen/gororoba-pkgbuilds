@@ -13,7 +13,7 @@ depends=(
   'python-donfig>=0.8'
   'python-google-crc32c>=1.5'
   'python-msgspec>=0.19'
-  'python-numcodecs>=0.16.6'
+  'python-numcodecs>=0.16.6' # upstream also excludes 0.17.0, a bound pacman cannot express
   'python-numpy>=2'
   'python-packaging>=22.0'
   'python-typing_extensions>=4.14'
@@ -43,19 +43,32 @@ check() {
 	mkdir -p "$srcdir/check-home"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
-	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 	cd "$srcdir"
-	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
 from importlib.metadata import version
+
 import numpy as np
+
 import zarr
+
 store = zarr.storage.MemoryStore()
 codecs = [zarr.codecs.ZstdCodec(level=1), zarr.codecs.Crc32cCodec()]
-array = zarr.create_array(store, shape=(100,), chunks=(10,), dtype='i4', compressors=codecs)
-array[:] = np.arange(100, dtype='i4')
+array = zarr.create_array(
+    store, shape=(100,), chunks=(10,), dtype="i4", compressors=codecs
+)
+array[:] = np.arange(100, dtype="i4")
 ok = bool((array[:] == np.arange(100)).all())
-print(zarr.__file__, version('zarr'))
-sys.exit(version('zarr') != '$pkgver' or not zarr.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+print(zarr.__file__, version("zarr"))
+sys.exit(
+    version("zarr") != os.environ["PKGVER"]
+    or not zarr.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
 }
 
 package() {
