@@ -238,20 +238,44 @@ jobs:
           ARTIFACT_EXCLUDE: cspice
         run: |
           set -eu
-          if ls /var/tmp/build/pkg/*/*.pkg.tar.* >/dev/null 2>&1; then
-            : > /var/tmp/build/exclude.txt
-            for d in $ARTIFACT_EXCLUDE; do
-              printf './%s\n' "$d" >> /var/tmp/build/exclude.txt
-            done
-            tar -C /var/tmp/build/pkg --anchored --no-wildcards \
-              --exclude-from=/var/tmp/build/exclude.txt -cf /var/tmp/build/packages.tar .
-            for d in $ARTIFACT_EXCLUDE; do
-              if tar -tf /var/tmp/build/packages.tar | grep -q "^\./$d\(/\|\$\)"; then
-                echo "::error::$d is in the packages archive"
+          if ! ls /var/tmp/build/pkg/*/*.pkg.tar.* >/dev/null 2>&1; then
+            exit 0
+          fi
+          set -f
+          : > /var/tmp/build/exclude.txt
+          for d in $ARTIFACT_EXCLUDE; do
+            case $d in
+              ''|.*|*[!a-z0-9@._+-]*)
+                echo "::error::ARTIFACT_EXCLUDE entry '$d' is not a recipe directory name"
                 exit 1
-              fi
+                ;;
+            esac
+            printf './%s\n' "$d" >> /var/tmp/build/exclude.txt
+          done
+          tar -C /var/tmp/build/pkg --anchored --no-wildcards \
+            --exclude-from=/var/tmp/build/exclude.txt -cf /var/tmp/build/packages.tar .
+          # The listing is read once, outside a pipeline, so a failed read stops
+          # the step before any member is judged absent.
+          tar -tf /var/tmp/build/packages.tar > /var/tmp/build/packages.list
+          packages=no
+          while IFS= read -r member; do
+            for d in $ARTIFACT_EXCLUDE; do
+              case $member in
+                "./$d"|"./$d"/*)
+                  echo "::error::$d is in the packages archive"
+                  rm /var/tmp/build/packages.tar
+                  exit 1
+                  ;;
+              esac
             done
-            tar -tf /var/tmp/build/packages.tar
+            case $member in
+              *.pkg.tar.*) packages=yes ;;
+            esac
+          done < /var/tmp/build/packages.list
+          cat /var/tmp/build/packages.list
+          # An archive that holds no package after the exclusion is not uploaded.
+          if [ "$packages" = no ]; then
+            rm /var/tmp/build/packages.tar
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
