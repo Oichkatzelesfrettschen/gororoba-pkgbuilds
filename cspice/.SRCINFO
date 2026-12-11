@@ -8,6 +8,7 @@ pkgbase = cspice
 	makedepends = libarchive
 	depends = glibc
 	noextract = cspice-N0067.tar.Z
+	options = !lto
 	source = cspice-N0067.tar.Z::https://naif.jpl.nasa.gov/pub/naif/misc/toolkit_N0067/C/PC_Linux_GCC_64bit/packages/cspice.tar.Z
 	source = NAIF-SPICE-RULES.txt
 	sha256sums = 60a95b51a6472f1afe7e40d77ebdee43c12bb5b8823676ccc74692ddfede06ce
