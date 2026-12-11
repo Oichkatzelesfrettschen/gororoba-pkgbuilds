@@ -19,6 +19,7 @@ checkov-bundled	new	-	-	2026-11-24T23:10:00Z
 coin-or-coinmumps	AUR	coin-or-coinmumps	5f3a873a3130c601eddaafe8a84d5912f3ea647a	2026-11-24T23:10:00Z
 coin-or-ipopt	AUR	coin-or-ipopt	01ff8628d875f8a9dd85a8370dcaf7b0db6e76c6	2026-11-24T23:10:00Z
 coin-or-qpoases	AUR	coin-or-qpoases	b92f5a833fc480db709301cf025e6a495981db27	2026-11-24T23:10:00Z
+cspice	new	-	-	2026-12-11T03:30:00Z
 cuquantum	workspace-infrastructure (private)	packaging/cuquantum	99a76ed	2026-11-24T18:55:27Z
 cvcuda-bin	PKGBUILDS	local/cvcuda-bin	6ae84a5e582139c6515451b297f02a256818eb1e	2026-11-24T18:54:38Z
 datasette	PKGBUILDS	datasette	6ae84a5e582139c6515451b297f02a256818eb1e	2026-11-24T18:54:38Z
@@ -235,6 +236,7 @@ python-scramp	workspace-infrastructure (private)	packaging/python-scramp	99a76ed
 python-seekpath	AUR	python-seekpath	1365235237dd4e032f62a2aa158a63523a46281a	2026-11-24T23:05:46Z
 python-slicerator	new	-	-	2026-12-11T03:30:00Z
 python-smdebug-rulesconfig	workspace-infrastructure (private)	packaging/python-smdebug-rulesconfig	99a76ed	2026-11-24T18:55:27Z
+python-spiceypy	new	-	-	2026-12-11T03:30:00Z
 python-splitoct	workspace-infrastructure (private)	packaging/python-splitoct	99a76ed	2026-11-24T18:55:27Z
 python-stim	workspace-infrastructure (private)	packaging/python-stim	99a76ed	2026-11-24T18:55:27Z
 python-tensornetwork	new	-	-	2026-11-24T23:06:00Z
