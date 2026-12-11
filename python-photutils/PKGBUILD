@@ -38,16 +38,27 @@ check() {
 	mkdir -p "$srcdir/check-home"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
-	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
 	cd "$srcdir"
-	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
 from importlib.metadata import version
+
 import photutils
+
 from photutils.geometry import circular_overlap_grid
+
 area = 0.25 * float(circular_overlap_grid(-1.0, 1.0, -1.0, 1.0, 4, 4, 1.0, 1, 1).sum())
 ok = abs(area - 3.141592653589793) < 1e-9
-print(photutils.__file__, version('photutils'))
-sys.exit(version('photutils') != '$pkgver' or not photutils.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+print(photutils.__file__, version("photutils"))
+sys.exit(
+    version("photutils") != os.environ["PKGVER"]
+    or not photutils.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
 }
 
 package() {

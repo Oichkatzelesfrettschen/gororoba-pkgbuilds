@@ -28,15 +28,31 @@ check() {
 	mkdir -p "$srcdir/check-home"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
-	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 	cd "$srcdir"
-	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
 from importlib.metadata import version
+
 import pyvo
-import pyvo.dal, pyvo.registry, pyvo.io.vosi
-ok = callable(pyvo.dal.TAPService) and callable(pyvo.regsearch)
-print(pyvo.__file__, version('pyvo'))
-sys.exit(version('pyvo') != '$pkgver' or not pyvo.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+
+import pyvo.dal
+import pyvo.io.vosi
+import pyvo.registry
+from astropy.io.votable import from_table
+from astropy.table import Table
+
+results = pyvo.dal.DALResults(from_table(Table({"a": [1, 2, 3]})))
+ok = len(results) == 3 and [int(v) for v in results.getcolumn("a")] == [1, 2, 3]
+print(pyvo.__file__, version("pyvo"))
+sys.exit(
+    version("pyvo") != os.environ["PKGVER"]
+    or not pyvo.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
 }
 
 package() {
