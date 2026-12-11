@@ -41,16 +41,33 @@ check() {
 	mkdir -p "$srcdir/check-home"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
-	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
 	cd "$srcdir"
-	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
 from importlib.metadata import version
+
 import astropy_healpix
+
 from astropy_healpix import healpy
+
 pixel = int(healpy.ang2pix(16, 0.5, 0.5))
-ok = healpy.nside2npix(16) == 3072 and 0 <= pixel < 3072
-print(astropy_healpix.__file__, version('astropy-healpix'))
-sys.exit(version('astropy-healpix') != '$pkgver' or not astropy_healpix.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+theta, phi = healpy.pix2ang(16, pixel)
+ok = (
+    healpy.nside2npix(16) == 3072
+    and pixel == 183
+    and abs(float(theta) - 0.5) < 0.07
+    and abs(float(phi) - 0.5) < 0.2
+)
+print(astropy_healpix.__file__, version("astropy-healpix"))
+sys.exit(
+    version("astropy-healpix") != os.environ["PKGVER"]
+    or not astropy_healpix.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
 }
 
 package() {
