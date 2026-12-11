@@ -5,6 +5,7 @@ pkgbase = python-pyavm
 	url = https://github.com/astrofrog/pyavm
 	arch = any
 	license = MIT
+	license = BSD-3-Clause
 	makedepends = python-build
 	makedepends = python-hatch-vcs
 	makedepends = python-hatchling

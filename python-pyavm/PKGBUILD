@@ -7,7 +7,7 @@ pkgrel=1
 pkgdesc="Parse and write Astronomy Visualization Metadata in images"
 arch=('any')
 url="https://github.com/astrofrog/pyavm"
-license=('MIT')
+license=('MIT' 'BSD-3-Clause')
 depends=('python')
 optdepends=(
   'python-astropy: WCS and FITS header conversion'
@@ -29,22 +29,34 @@ check() {
 	mkdir -p "$srcdir/check-home"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
-	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 	cd "$srcdir"
-	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
 from importlib.metadata import version
+
 import pyavm
+
 avm = pyavm.AVM()
-avm.Creator = 'check'
-ok = b'check' in avm.to_xml()
-print(pyavm.__file__, version('pyavm'))
-sys.exit(version('pyavm') != '$pkgver' or not pyavm.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+avm.Creator = "check"
+avm.Title = "round trip"
+back = pyavm.AVM.from_xml(avm.to_xml())
+ok = back.Creator == "check" and back.Title == "round trip"
+print(pyavm.__file__, version("pyavm"))
+sys.exit(
+    version("pyavm") != os.environ["PKGVER"]
+    or not pyavm.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
 }
 
 package() {
 	cd "$_pkg-$pkgver"
 	python -m installer --destdir="$pkgdir" dist/*.whl
-	# LICENSE carries the PyAVM license and the license of the AVM library
-	# whose code PyAVM adapts.
+	# LICENSE carries the PyAVM MIT license and the three-clause BSD license
+	# (ESA/ESO) of the AVM library whose code PyAVM adapts.
 	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
