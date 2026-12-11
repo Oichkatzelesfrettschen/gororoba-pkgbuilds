@@ -1,0 +1,21 @@
+pkgbase = python-pyvo
+	pkgdesc = Access Virtual Observatory data and services from Python
+	pkgver = 1.10.0
+	pkgrel = 1
+	url = https://github.com/astropy/pyvo
+	arch = any
+	license = BSD-3-Clause
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-setuptools-scm
+	makedepends = python-wheel
+	depends = python
+	depends = python-astropy>=5.0
+	depends = python-requests
+	optdepends = python-defusedxml: hardened XML parsing in the MIVOT modules
+	optdepends = python-pillow: image decoding for image-service results
+	source = https://files.pythonhosted.org/packages/source/p/pyvo/pyvo-1.10.0.tar.gz
+	sha256sums = 6b70048d114b8dc827588e571ba84bebb6e7eb6d5b9121a17cb307ad2fe9081e
+
+pkgname = python-pyvo
