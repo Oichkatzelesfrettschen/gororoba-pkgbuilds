@@ -27,13 +27,11 @@ build() {
 	cd obj
 	set -o pipefail
 	# The toolkit's own compile options (src/cspice/mkprodct.csh): -ansi -m64
-	# -O2 -fPIC -DNON_UNIX_STDIO; -O2 arrives through CFLAGS. GCC 14 rejects
-	# incompatible pointer types and integer conversions by default; the
-	# sources stay unmodified.
+	# -O2 -fPIC -DNON_UNIX_STDIO; -O2 arrives through CFLAGS. The sources stay
+	# unmodified and the compile downgrades no diagnostic.
 	# The job count follows nproc; MAKEFLAGS is not read.
 	find ../cspice/src/cspice -name '*.c' -print0 |
-		xargs -0 -n 64 -P "$(nproc)" gcc $CPPFLAGS $CFLAGS -ansi -m64 -fPIC -DNON_UNIX_STDIO \
-			-Wno-error=incompatible-pointer-types -Wno-error=int-conversion -c
+		xargs -0 -n 64 -P "$(nproc)" gcc $CPPFLAGS $CFLAGS -ansi -m64 -fPIC -DNON_UNIX_STDIO -c
 	gcc $LDFLAGS -shared -Wl,-soname,libcspice.so.$pkgver -o libcspice.so.$pkgver ./*.o -lm
 }
 
