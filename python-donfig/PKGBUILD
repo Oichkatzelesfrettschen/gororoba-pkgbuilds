@@ -1,0 +1,48 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-donfig
+_pkg=donfig
+pkgver=0.8.1.post1
+pkgrel=1
+pkgdesc="Python package for configuring a python package"
+arch=('any')
+url="https://github.com/pytroll/donfig"
+license=('MIT' 'BSD-3-Clause')
+depends=('python' 'python-yaml')
+makedepends=('python-build' 'python-installer' 'python-setuptools>=62.6' 'python-versioneer' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/d/$_pkg/$_pkg-$pkgver.tar.gz")
+sha256sums=('3bef3413a4c1c601b585e8d297256d0c1470ea012afa6e8461dc28bfb7c23f52')
+
+build() {
+	cd "$_pkg-$pkgver"
+	# [build-system] pins versioneer[toml]==0.28 exactly; the repositories carry
+	# a later release that reads the same [tool.versioneer] table.
+	python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+from importlib.metadata import version
+from donfig import Config
+import donfig
+config = Config('check')
+with config.set({'a.b': 3}):
+    ok = config.get('a.b') == 3
+print(donfig.__file__, version('donfig'))
+sys.exit(version('donfig') != '$pkgver' or not donfig.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	# DASK_LICENSE.txt is the notice of the Dask code that donfig derives from.
+	install -Dm644 DASK_LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE.dask"
+}
