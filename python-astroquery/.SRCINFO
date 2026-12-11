@@ -5,6 +5,7 @@ pkgbase = python-astroquery
 	url = https://github.com/astropy/astroquery
 	arch = any
 	license = BSD-3-Clause
+	license = MIT
 	makedepends = python-build
 	makedepends = python-installer
 	makedepends = python-setuptools>=70.1
