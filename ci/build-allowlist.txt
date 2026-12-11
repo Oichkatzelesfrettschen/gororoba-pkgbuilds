@@ -13,6 +13,8 @@ mitiq-stack
 or-tools
 python-algopy
 python-amazon-ion
+python-astropy-healpix
+python-astroquery
 python-asyncio-atexit
 python-autoray
 python-boltons
@@ -42,6 +44,7 @@ python-numdifftools
 python-openfermion
 python-openqasm3
 python-openquantum-sdk
+python-photutils
 python-plum-dispatch
 python-proto-plus
 python-pubchempy
@@ -52,6 +55,7 @@ python-pyomo
 python-pyscf
 python-pytket
 python-pyutilib
+python-pyvo
 python-qiskit
 python-qiskit-addon-aqc-tensor
 python-qiskit-addon-cutting
