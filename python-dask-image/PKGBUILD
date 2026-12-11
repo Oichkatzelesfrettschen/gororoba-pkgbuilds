@@ -25,18 +25,36 @@ check() {
 	mkdir -p "$srcdir/check-home"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
-	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 	cd "$srcdir"
-	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
 from importlib.metadata import version
+
 import dask.array as da
+import numpy as np
+
+import dask_image
 import dask_image.imread
 from dask_image import ndfilters, ndmeasure
-smooth = ndfilters.uniform_filter(da.ones((8, 8), chunks=4), size=3).compute()
-total = float(ndmeasure.sum_labels(da.ones((8, 8), chunks=4)).compute())
-ok = abs(smooth - 1).max() < 1e-12 and total == 64.0
-print(dask_image.__file__, version('dask-image'))
-sys.exit(version('dask-image') != '$pkgver' or not dask_image.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+
+impulse = np.zeros((8, 8))
+impulse[3, 3] = 1.0
+smooth = ndfilters.uniform_filter(da.from_array(impulse, chunks=4), size=3).compute()
+want = np.zeros((8, 8))
+want[2:5, 2:5] = 1 / 9
+image = np.arange(64.0).reshape(8, 8)
+total = float(ndmeasure.sum_labels(da.from_array(image, chunks=4)).compute())
+ok = np.allclose(smooth, want, rtol=0, atol=1e-12) and total == 2016.0
+print(dask_image.__file__, version("dask-image"))
+sys.exit(
+    version("dask-image") != os.environ["PKGVER"]
+    or not dask_image.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
 }
 
 package() {
