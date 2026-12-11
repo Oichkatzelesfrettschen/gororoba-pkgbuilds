@@ -115,6 +115,7 @@ python-constructs	workspace-infrastructure (private)	packaging/python-constructs
 python-cotengra	AUR	python-cotengra	ab48180f1598d9872c26dfe04a6593cd9de4d9dd	2026-12-04T01:15:52Z
 python-cuquantum	workspace-infrastructure (private)	packaging/python-cuquantum	99a76ed	2026-11-24T18:55:27Z
 python-cytoolz	workspace-infrastructure (private)	packaging/python-cytoolz	99a76ed	2026-11-24T18:55:27Z
+python-dask-image	new	-	-	2026-12-11T03:30:00Z
 python-dicom2nifti	new	-	-	2026-11-30T03:50:00Z
 python-docplex	AUR	python-docplex	6857d7348dda25955de0b2af6346a067b693a99e	2026-11-24T23:10:00Z
 python-duet	new	-	-	2026-11-24T23:06:35Z
