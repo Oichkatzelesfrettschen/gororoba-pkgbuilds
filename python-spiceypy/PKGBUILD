@@ -1,0 +1,58 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-spiceypy
+_pkg=spiceypy
+pkgver=8.4.0
+pkgrel=1
+pkgdesc="Python wrapper for the NAIF SPICE Toolkit"
+arch=('x86_64')
+url="https://github.com/AndrewAnnex/SpiceyPy"
+license=('MIT')
+depends=('python' 'python-numpy>=1.23.5' 'cspice' 'glibc')
+makedepends=(
+  'cmake'
+  'cspice'
+  'cython>=3.1'
+  'ninja'
+  'python-build'
+  'python-installer'
+  'python-numpy>=2.0'
+  'python-numpy<3'
+  'python-scikit-build-core'
+)
+source=("https://files.pythonhosted.org/packages/source/s/$_pkg/$_pkg-$pkgver.tar.gz")
+sha256sums=('bedc5ae8296094451a1ec23cefde543442dc2c086b41b9c1dbd9c07b789833e4')
+
+build() {
+	cd "$_pkg-$pkgver"
+	# CMakeLists.txt links the installed libcspice when find_library locates it
+	# and otherwise downloads CSPICE; a disconnected FetchContent turns that
+	# fallback into a configure error.
+	python -m build --wheel --no-isolation -Ccmake.define.FETCHCONTENT_FULLY_DISCONNECTED=ON
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+from importlib.metadata import version
+import spiceypy
+from spiceypy import cyice
+from spiceypy.utils import libspicehelper
+meters = spiceypy.convrt(1.0, 'FEET', 'METERS')
+fast = cyice.convrt(1.0, 'FEET', 'METERS')
+ok = spiceypy.tkvrsn('TOOLKIT') == 'CSPICE_N0067' and abs(meters - 0.3048) < 1e-12 and abs(fast - 0.3048) < 1e-12
+print(spiceypy.__file__, version('spiceypy'), libspicehelper.libspice_path)
+sys.exit(version('spiceypy') != '$pkgver' or not spiceypy.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
