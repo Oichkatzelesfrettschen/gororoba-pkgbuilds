@@ -7,7 +7,7 @@ pkgrel=1
 pkgdesc="Access online astronomical data resources from Python"
 arch=('any')
 url="https://github.com/astropy/astroquery"
-license=('BSD-3-Clause')
+license=('BSD-3-Clause' 'MIT')
 depends=(
   'python'
   'python-astropy>=5.0'

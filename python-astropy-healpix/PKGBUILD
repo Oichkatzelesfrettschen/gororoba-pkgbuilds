@@ -20,14 +20,13 @@ makedepends=(
 source=("https://files.pythonhosted.org/packages/source/a/astropy-healpix/$_pkg-$pkgver.tar.gz")
 sha256sums=('0e3f1c94064c45da779900cb90c938df7aef99a924abb23eeb893b16540e77e6')
 
-# _header_notice FILE FIRST-LINE NAME: install the license comment of FILE,
-# from the line holding FIRST-LINE to the end of that comment, as LICENSE.NAME.
-_header_notice() {
-	sed -n "/$2/,/\*\//p" "$1" |
-		sed -e '/\*\//d' -e 's/^ \* \{0,1\}//' -e 's/^ \*$//' >"$srcdir/LICENSE.$3"
-	grep -q 'Redistributions in binary form' "$srcdir/LICENSE.$3"
-	tr '\n' ' ' <"$srcdir/LICENSE.$3" | grep -q 'ADVISED OF THE POSSIBILITY OF SUCH DAMAGE\.'
-	install -Dm644 "$srcdir/LICENSE.$3" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.$3"
+# _notice_source FILE HOLDER NAME: install a compiled source whose header
+# comment is the only copy of its license notice, after checking that the
+# header names HOLDER and carries the binary-redistribution clause.
+_notice_source() {
+	grep -qF "$2" "$1"
+	grep -qF 'Redistributions in binary form' "$1"
+	install -Dm644 "$1" "$pkgdir/usr/share/licenses/$pkgname/$3"
 }
 
 build() {
@@ -75,9 +74,9 @@ package() {
 	python -m installer --destdir="$pkgdir" dist/*.whl
 	install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 	install -Dm644 cextern/astrometry.net/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.astrometry.net"
-	# The extension compiles cextern/numpy/ieee754.h and
-	# cextern/astrometry.net/qsort_reentrant.c, whose header comments are the
+	# The extension compiles these two sources, whose header comments are the
 	# only copies of the notices their binary-redistribution clauses require.
-	_header_notice cextern/numpy/ieee754.h 'Copyright (c) 2005-2017, NumPy Developers' numpy
-	_header_notice cextern/astrometry.net/qsort_reentrant.c 'Copyright (c) 1992, 1993' qsort
+	_notice_source cextern/numpy/ieee754.h 'NumPy Developers' LICENSE.numpy.ieee754.h
+	_notice_source cextern/astrometry.net/qsort_reentrant.c \
+		'The Regents of the University of California' LICENSE.bsd.qsort_reentrant.c
 }
