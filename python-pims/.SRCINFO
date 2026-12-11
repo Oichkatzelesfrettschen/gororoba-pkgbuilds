@@ -1,0 +1,22 @@
+pkgbase = python-pims
+	pkgdesc = Python Image Sequence: lazy, uniform access to image and video files
+	pkgver = 0.7
+	pkgrel = 1
+	url = https://github.com/soft-matter/pims
+	arch = any
+	license = BSD-3-Clause
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	depends = python-imageio
+	depends = python-numpy>=1.19
+	depends = python-packaging
+	depends = python-slicerator>=0.9.8
+	depends = python-tifffile
+	source = https://files.pythonhosted.org/packages/source/p/pims/pims-0.7.tar.gz
+	sha256sums = 55907a4c301256086d2aa4e34a5361b9109f24e375c2071e1117b9491e82946b
+
+pkgname = python-pims

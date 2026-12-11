@@ -1,0 +1,26 @@
+pkgbase = python-zarr
+	pkgdesc = Chunked, compressed N-dimensional arrays for Python
+	pkgver = 3.4.2
+	pkgrel = 1
+	url = https://github.com/zarr-developers/zarr-python
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-hatch-vcs
+	makedepends = python-hatchling>=1.29.0
+	makedepends = python-installer
+	makedepends = python-setuptools-scm>=9
+	depends = python
+	depends = python-donfig>=0.8
+	depends = python-google-crc32c>=1.5
+	depends = python-msgspec>=0.19
+	depends = python-numcodecs>=0.16.6
+	depends = python-numpy>=2
+	depends = python-packaging>=22.0
+	depends = python-typing_extensions>=4.14
+	optdepends = python-fsspec: remote stores
+	optdepends = python-typer: command-line interface
+	source = https://files.pythonhosted.org/packages/source/z/zarr/zarr-3.4.2.tar.gz
+	sha256sums = 645d64f292f457120fc0ca18dbe38f665b4c21aaea38a2a88b5eead8f06f3d28
+
+pkgname = python-zarr

@@ -1,0 +1,4 @@
+[python-reproject]
+source = "pypi"
+pypi = "reproject"
+exclude_regex = "(alpha|beta|rc|dev)"

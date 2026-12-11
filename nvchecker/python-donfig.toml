@@ -1,0 +1,4 @@
+[python-donfig]
+source = "pypi"
+pypi = "donfig"
+exclude_regex = "(alpha|beta|rc|dev)"

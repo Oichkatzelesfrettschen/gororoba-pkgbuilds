@@ -1,0 +1,34 @@
+pkgbase = python-reproject
+	pkgdesc = Reproject astronomical images between world coordinate systems
+	pkgver = 0.21.0
+	pkgrel = 1
+	url = https://github.com/astropy/reproject
+	arch = x86_64
+	license = BSD-3-Clause
+	license = BSD-2-Clause
+	makedepends = cython>=3.1
+	makedepends = python-build
+	makedepends = python-extension-helpers>=1.4
+	makedepends = python-extension-helpers<2
+	makedepends = python-installer
+	makedepends = python-numpy>=2
+	makedepends = python-setuptools
+	makedepends = python-setuptools-scm
+	depends = python
+	depends = python-astropy>=5.0
+	depends = python-astropy-healpix>=1.0
+	depends = python-dask>=2024.4.1
+	depends = python-dask-image>=2025.11.0
+	depends = python-fsspec>=2021.9
+	depends = python-numpy>=1.23
+	depends = python-pillow>=10.0
+	depends = python-pyavm>=0.9.6
+	depends = python-scipy>=1.9
+	depends = python-zarr>=2.17.0
+	depends = glibc
+	optdepends = python-shapely: footprint helpers for mosaicking
+	optdepends = python-tqdm: progress bars
+	source = https://files.pythonhosted.org/packages/source/r/reproject/reproject-0.21.0.tar.gz
+	sha256sums = 01ede715a1993c29431f52ff74189ef30f5e7b2e8b4dc88c1b002145a971dc1c
+
+pkgname = python-reproject

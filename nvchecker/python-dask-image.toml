@@ -1,0 +1,4 @@
+[python-dask-image]
+source = "pypi"
+pypi = "dask-image"
+exclude_regex = "(alpha|beta|rc|dev)"
