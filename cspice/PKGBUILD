@@ -3,39 +3,43 @@
 pkgname=cspice
 pkgver=67
 pkgrel=1
-_naif=N00$pkgver
+_naif=$(printf 'N%04d' "$pkgver")
 pkgdesc="NAIF SPICE Toolkit C library for observation geometry"
 arch=('x86_64')
 url="https://naif.jpl.nasa.gov/naif/toolkit.html"
 license=('LicenseRef-NAIF-SPICE')
 depends=('glibc')
-makedepends=('libarchive')
+# The SONAME carries pkgver, so a dependent that records it must not be
+# upgraded apart from this package.
+provides=("libcspice.so=$pkgver")
 # The f2c-translated sources declare one routine with differing prototypes in
 # several files; link-time optimization reports these as -Wlto-type-mismatch.
 options=('!lto')
 source=("cspice-$_naif.tar.Z::https://naif.jpl.nasa.gov/pub/naif/misc/toolkit_$_naif/C/PC_Linux_GCC_64bit/packages/cspice.tar.Z"
         'NAIF-SPICE-RULES.txt')
-noextract=("cspice-$_naif.tar.Z")
 sha256sums=('60a95b51a6472f1afe7e40d77ebdee43c12bb5b8823676ccc74692ddfede06ce'
             '92fa00ef878965288319dcac05ad19d8c17676d395862b81fc82132790589478')
 
 build() {
 	cd "$srcdir"
-	rm -rf cspice obj
-	bsdtar -xf "cspice-$_naif.tar.Z"
+	rm -rf obj
 	mkdir obj
 	cd obj
-	# The toolkit's own compile options (src/cspice/mkprodct.csh): C90, PIC and
-	# NON_UNIX_STDIO. GCC 14 rejects incompatible pointer types and integer
-	# conversions by default; the sources stay unmodified.
+	set -o pipefail
+	# The toolkit's own compile options (src/cspice/mkprodct.csh): -ansi -m64
+	# -O2 -fPIC -DNON_UNIX_STDIO; -O2 arrives through CFLAGS. GCC 14 rejects
+	# incompatible pointer types and integer conversions by default; the
+	# sources stay unmodified.
+	# The job count follows nproc; MAKEFLAGS is not read.
 	find ../cspice/src/cspice -name '*.c' -print0 |
-		xargs -0 -n 64 -P "$(nproc)" gcc $CPPFLAGS $CFLAGS -w -ansi -fPIC -DNON_UNIX_STDIO \
+		xargs -0 -n 64 -P "$(nproc)" gcc $CPPFLAGS $CFLAGS -ansi -m64 -fPIC -DNON_UNIX_STDIO \
 			-Wno-error=incompatible-pointer-types -Wno-error=int-conversion -c
 	gcc $LDFLAGS -shared -Wl,-soname,libcspice.so.$pkgver -o libcspice.so.$pkgver ./*.o -lm
 }
 
 check() {
 	cd "$srcdir"
+	ln -sf "libcspice.so.$pkgver" obj/libcspice.so
 	cat >check.c <<'EOF'
 #include <math.h>
 #include <stdio.h>
@@ -44,15 +48,19 @@ check() {
 
 int main(void)
 {
-	SpiceDouble meters;
+	SpiceDouble meters = 0.0;
 	const char *version = tkvrsn_c("TOOLKIT");
 
 	convrt_c(1.0, "FEET", "METERS", &meters);
 	printf("%s %.4f\n", version, meters);
-	return strcmp(version, "CSPICE_N0067") != 0 || fabs(meters - 0.3048) > 1e-12;
+	if (strcmp(version, WANT_VERSION) != 0)
+		return 1;
+	return !(fabs(meters - 0.3048) <= 1e-12);
 }
 EOF
-	gcc check.c -I cspice/include -L obj "-l:libcspice.so.$pkgver" -lm -o check
+	gcc -DWANT_VERSION="\"CSPICE_$_naif\"" check.c -I cspice/include -L obj -lcspice -lm -o check
+	readelf -d "obj/libcspice.so.$pkgver" | grep -qF "Library soname: [libcspice.so.$pkgver]"
+	readelf -d check | grep -qF "Shared library: [libcspice.so.$pkgver]"
 	LD_LIBRARY_PATH="$srcdir/obj" ./check
 }
 
