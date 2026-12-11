@@ -108,7 +108,12 @@ not use a chroot.
   - spice (cspice, python-spiceypy): both present. cspice names its SONAME
     after pkgver (libcspice.so.N) and provides libcspice.so=N; python-spiceypy
     depends on that soname, so every cspice bump rebuilds python-spiceypy in
-    the same pull request.
+    the same pull request. The hosted build job keeps the cspice packages out
+    of its public `packages` artifact (`ARTIFACT_EXCLUDE` in
+    `.github/workflows/ci.yml`): the NAIF rules allow redistribution of the
+    unmodified toolkit only with written clearance, so a host installs cspice
+    by building the recipe. python-spiceypy ships in the artifact and links
+    the system library.
 
 ## Tiers
 

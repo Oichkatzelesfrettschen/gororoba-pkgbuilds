@@ -230,10 +230,28 @@ jobs:
       # Package file names carry the epoch colon (name-1:ver-rel), which the
       # artifact service refuses, so the packages travel as one tar archive.
       - name: Archive built packages
+        env:
+          # Recipe directories whose packages stay out of the public artifact.
+          # cspice builds and passes its checks in this job; the NAIF rules
+          # (cspice/NAIF-SPICE-RULES.txt, "Toolkit Redistribution") allow
+          # redistribution of the unmodified toolkit only with written clearance.
+          ARTIFACT_EXCLUDE: cspice
         run: |
           set -eu
           if ls /var/tmp/build/pkg/*/*.pkg.tar.* >/dev/null 2>&1; then
-            tar -C /var/tmp/build/pkg -cf /var/tmp/build/packages.tar .
+            : > /var/tmp/build/exclude.txt
+            for d in $ARTIFACT_EXCLUDE; do
+              printf './%s\n' "$d" >> /var/tmp/build/exclude.txt
+            done
+            tar -C /var/tmp/build/pkg --anchored --no-wildcards \
+              --exclude-from=/var/tmp/build/exclude.txt -cf /var/tmp/build/packages.tar .
+            for d in $ARTIFACT_EXCLUDE; do
+              if tar -tf /var/tmp/build/packages.tar | grep -q "^\./$d\(/\|\$\)"; then
+                echo "::error::$d is in the packages archive"
+                exit 1
+              fi
+            done
+            tar -tf /var/tmp/build/packages.tar
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
