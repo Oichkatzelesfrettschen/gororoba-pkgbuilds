@@ -38,15 +38,29 @@ check() {
 	mkdir -p "$srcdir/check-home"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
-	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 	cd "$srcdir"
-	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
 from importlib.metadata import version
+
 import astroquery
-import astroquery.query, astroquery.utils.tap
-ok = callable(astroquery.query.BaseQuery) and callable(astroquery.utils.tap.TapPlus)
-print(astroquery.__file__, version('astroquery'))
-sys.exit(version('astroquery') != '$pkgver' or not astroquery.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+
+import astroquery.query
+import astroquery.utils.tap
+from astroquery.utils import commons
+
+position = commons.parse_coordinates("00h42m44.3s +41d16m09s")
+ok = abs(position.ra.deg - 10.684583) < 1e-5 and abs(position.dec.deg - 41.269167) < 1e-5
+print(astroquery.__file__, version("astroquery"))
+sys.exit(
+    version("astroquery") != os.environ["PKGVER"]
+    or not astroquery.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
 }
 
 package() {
