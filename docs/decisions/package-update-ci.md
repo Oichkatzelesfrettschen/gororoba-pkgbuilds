@@ -301,3 +301,21 @@ replaces it.
   one array per recipe. A bump keeps the recipe's existing array, and a new
   recipe takes sha256sums. A recipe on md5sums or sha1sums moves to sha256sums
   at its next bump (issue 8).
+
+## D-031 A recipe under a redistribution limit builds in CI and stays out of the artifact
+
+- Observation: the hosted build job uploads every built package in the public
+  packages artifact. cspice is built from the unmodified NAIF SPICE Toolkit,
+  whose rules (cspice/NAIF-SPICE-RULES.txt, "Toolkit Redistribution") allow
+  redistribution of the unmodified toolkit only with prior written clearance
+  from the NAIF manager. Six runs of pull request 42 uploaded the cspice
+  packages before the question reached the owner. Asked on 2026-12-11 how the
+  public artifact treats the cspice binary, the owner answered "Keep it out of
+  the artifact"; the other options were to accept the artifact as built, to
+  ask NAIF first and to drop the two recipes. The owner approved the deletion
+  of those six artifacts the same day.
+- Rule: the archive step of .github/workflows/ci.yml names such recipe
+  directories in ARTIFACT_EXCLUDE (cspice), leaves them out of the archive and
+  fails when one remains in its listing. The recipe still builds and passes
+  its checks in the job, and a recipe that depends on it resolves it from the
+  container-local repository. A host installs it by building the recipe.
