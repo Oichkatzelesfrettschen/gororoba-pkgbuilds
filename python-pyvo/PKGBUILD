@@ -1,0 +1,30 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-pyvo
+_pkg=pyvo
+pkgver=1.10.0
+pkgrel=1
+pkgdesc="Access Virtual Observatory data and services from Python"
+arch=('any')
+url="https://github.com/astropy/pyvo"
+license=('BSD-3-Clause')
+depends=('python' 'python-astropy>=5.0' 'python-requests')
+optdepends=(
+  'python-defusedxml: hardened XML parsing in the MIVOT modules'
+  'python-pillow: image decoding for image-service results'
+)
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-setuptools-scm' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/p/$_pkg/$_pkg-$pkgver.tar.gz")
+sha256sums=('6b70048d114b8dc827588e571ba84bebb6e7eb6d5b9121a17cb307ad2fe9081e')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.rst "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	install -Dm644 licenses/ASTROPY_LICENSE.rst "$pkgdir/usr/share/licenses/$pkgname/LICENSE.astropy"
+}

@@ -1,0 +1,4 @@
+[python-pyvo]
+source = "pypi"
+pypi = "pyvo"
+exclude_regex = "(alpha|beta|rc|dev)"

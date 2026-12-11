@@ -182,6 +182,7 @@ python-pyscf	AUR	python-pyscf	ff097df6f8300af8ca40bfda7cd276eee3ac3d80	2026-11-2
 python-pytest-responses	workspace-infrastructure (private)	packaging/python-pytest-responses	99a76ed	2026-11-24T18:55:27Z
 python-pytket	new	-	-	2026-11-24T23:06:00Z
 python-pyutilib	AUR	python-pyutilib	f9a30ebbb7300c6d4188ba68a7249af4a78d55fc	2026-11-24T23:10:00Z
+python-pyvo	new	-	-	2026-12-11T01:04:00Z
 python-qcog	workspace-infrastructure (private)	packaging/python-qcog	99a76ed	2026-11-24T18:55:27Z
 python-qiskit	workspace-infrastructure (private)	packaging/python-qiskit	99a76ed	2026-11-24T18:55:27Z
 python-qiskit-addon-aqc-tensor	AUR	python-qiskit-addon-aqc-tensor	1703c066da5bc11f5491e546d0efe434d5c3a01c	2026-11-24T23:10:00Z
