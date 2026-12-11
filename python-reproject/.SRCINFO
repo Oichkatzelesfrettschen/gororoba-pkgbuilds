@@ -5,6 +5,7 @@ pkgbase = python-reproject
 	url = https://github.com/astropy/reproject
 	arch = x86_64
 	license = BSD-3-Clause
+	license = BSD-2-Clause
 	makedepends = cython>=3.1
 	makedepends = python-build
 	makedepends = python-extension-helpers>=1.4

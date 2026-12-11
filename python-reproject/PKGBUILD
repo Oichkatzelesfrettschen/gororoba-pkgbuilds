@@ -7,7 +7,7 @@ pkgrel=1
 pkgdesc="Reproject astronomical images between world coordinate systems"
 arch=('x86_64')
 url="https://github.com/astropy/reproject"
-license=('BSD-3-Clause')
+license=('BSD-3-Clause' 'BSD-2-Clause')
 depends=(
   'python'
   'python-astropy>=5.0'
@@ -32,20 +32,20 @@ makedepends=(
   'python-extension-helpers>=1.4'
   'python-extension-helpers<2'
   'python-installer'
-  'python-numpy>=2'
+  'python-numpy>=2' # build-time bound; depends keeps the runtime floor
   'python-setuptools'
   'python-setuptools-scm'
 )
 source=("https://files.pythonhosted.org/packages/source/r/$_pkg/$_pkg-$pkgver.tar.gz")
 sha256sums=('01ede715a1993c29431f52ff74189ef30f5e7b2e8b4dc88c1b002145a971dc1c')
 
-# _hash_notice FILE FIRST LAST NAME: install the license comment of FILE, from
-# the line holding FIRST to the line holding LAST, as LICENSE.NAME.
-_hash_notice() {
-	sed -n "/$2/,/$3/p" "$1" | sed 's/^# \{0,2\}//' >"$srcdir/LICENSE.$4"
-	grep -q 'Redistributions in binary form' "$srcdir/LICENSE.$4"
-	tr '\n' ' ' <"$srcdir/LICENSE.$4" | grep -q 'POSSIBILITY OF SUCH DAMAGE\.'
-	install -Dm644 "$srcdir/LICENSE.$4" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.$4"
+# _notice_source FILE HOLDER NAME: install a compiled source whose header
+# comment is the only copy of its license notice, after checking that the
+# header names HOLDER and carries the binary-redistribution clause.
+_notice_source() {
+	grep -qF "$2" "$1"
+	grep -qF 'Redistributions in binary form' "$1"
+	install -Dm644 "$1" "$pkgdir/usr/share/licenses/$pkgname/$3"
 }
 
 build() {
@@ -59,25 +59,55 @@ check() {
 	mkdir -p "$srcdir/check-home"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
-	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
 	cd "$srcdir"
-	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
 from importlib.metadata import version
+
 import numpy as np
 from astropy.wcs import WCS
+
 import reproject
 from reproject import reproject_adaptive, reproject_exact
-wcs = WCS(naxis=2)
-wcs.wcs.ctype = ['RA---TAN', 'DEC--TAN']
-wcs.wcs.crval = [10.0, 20.0]
-wcs.wcs.crpix = [5.0, 5.0]
-wcs.wcs.cdelt = [-0.01, 0.01]
-data = np.ones((9, 9))
-exact, _ = reproject_exact((data, wcs), wcs, shape_out=(9, 9))
-adaptive, _ = reproject_adaptive((data, wcs), wcs, shape_out=(9, 9))
-ok = abs(exact[4, 4] - 1) < 1e-6 and abs(adaptive[4, 4] - 1) < 1e-6
-print(reproject.__file__, version('reproject'))
-sys.exit(version('reproject') != '$pkgver' or not reproject.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+from reproject.adaptive import deforest
+from reproject.spherical_intersect import _overlap
+
+
+def make_wcs(crpix_x):
+    wcs = WCS(naxis=2)
+    wcs.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+    wcs.wcs.crval = [10.0, 20.0]
+    wcs.wcs.crpix = [crpix_x, 11.0]
+    wcs.wcs.cdelt = [-0.01, 0.01]
+    return wcs
+
+
+# The target grid is the source grid shifted by one pixel in x, so target
+# pixel (x, y) holds source pixel (x - 1, y) of a ramp that differs at
+# every pixel.
+data = np.arange(441.0).reshape(21, 21)
+exact, _ = reproject_exact((data, make_wcs(11.0)), make_wcs(12.0), shape_out=(21, 21))
+adaptive, _ = reproject_adaptive(
+    (data, make_wcs(11.0)), make_wcs(12.0), shape_out=(21, 21), kernel="hann"
+)
+points = ((8, 5), (12, 11))
+ok = all(
+    abs(exact[y, x] - data[y, x - 1]) < 1e-3
+    and abs(adaptive[y, x] - data[y, x - 1]) < 1e-3
+    for x, y in points
+)
+ext = (deforest, _overlap)
+ok = ok and all(m.__file__.startswith(os.environ["CHECK_ROOT"]) for m in ext)
+print(reproject.__file__, version("reproject"), deforest.__file__, _overlap.__file__)
+sys.exit(
+    version("reproject") != os.environ["PKGVER"]
+    or not reproject.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
 }
 
 package() {
@@ -85,6 +115,6 @@ package() {
 	python -m installer --destdir="$pkgdir" dist/*.whl
 	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 	# adaptive/deforest.pyx compiles into the adaptive extension under its own
-	# BSD notice, which the wheel's license-files setting leaves out.
-	_hash_notice reproject/adaptive/deforest.pyx 'Original version copyright' 'POSSIBILITY OF SUCH DAMAGE' deforest
+	# two-clause BSD notice, which the wheel's license-files setting leaves out.
+	_notice_source reproject/adaptive/deforest.pyx 'Ruben De Visscher' LICENSE.bsd.deforest.pyx
 }
