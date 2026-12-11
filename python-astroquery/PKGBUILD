@@ -53,4 +53,7 @@ package() {
 	cd "$_pkg-$pkgver"
 	python -m installer --destdir="$pkgdir" dist/*.whl
 	install -Dm644 LICENSE.rst "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	# astroquery/utils/schema.py ships in the wheel under the MIT notice of
+	# licenses/SCHEMA.rst, which the wheel's license-files setting leaves out.
+	install -Dm644 licenses/SCHEMA.rst "$pkgdir/usr/share/licenses/$pkgname/LICENSE.schema"
 }
