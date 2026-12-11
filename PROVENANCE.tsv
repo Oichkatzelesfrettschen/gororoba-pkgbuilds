@@ -82,6 +82,7 @@ python-amazon-braket-default-simulator	workspace-infrastructure (private)	packag
 python-amazon-braket-schemas	workspace-infrastructure (private)	packaging/python-amazon-braket-schemas	99a76ed	2026-11-24T18:55:27Z
 python-amazon-braket-sdk	workspace-infrastructure (private)	packaging/python-amazon-braket-sdk	99a76ed	2026-11-24T18:55:27Z
 python-amazon-ion	workspace-infrastructure (private)	packaging/python-amazon-ion	99a76ed	2026-11-24T18:55:27Z
+python-astroquery	new	-	-	2026-12-11T01:04:00Z
 python-asyncio-atexit	new	-	-	2026-11-24T23:05:46Z
 python-autoray	AUR	python-autoray	21137f5590ddec2c4411beaccca7e753a83e9097	2026-12-04T01:15:48Z
 python-aws-bedrock-token-generator	workspace-infrastructure (private)	packaging/python-aws-bedrock-token-generator	99a76ed	2026-11-24T18:55:27Z
