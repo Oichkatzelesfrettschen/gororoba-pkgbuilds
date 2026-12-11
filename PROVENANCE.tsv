@@ -124,6 +124,7 @@ python-eigenkit	workspace-infrastructure (private)	packaging/python-eigenkit	99a
 python-exqalibur	workspace-infrastructure (private)	packaging/python-exqalibur	99a76ed	2026-11-24T18:55:27Z
 python-flint	workspace-infrastructure (private)	packaging/python-flint	99a76ed	2026-11-24T18:55:27Z
 python-galgebra	workspace-infrastructure (private)	packaging/python-galgebra	99a76ed	2026-11-24T18:55:27Z
+python-google-crc32c	new	-	-	2026-12-11T03:30:00Z
 python-grapheme	new	-	-	2026-11-24T23:07:02Z
 python-httpx-sse	PKGBUILDS	local/python-httpx-sse	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 python-hupper	PKGBUILDS	python-hupper	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z

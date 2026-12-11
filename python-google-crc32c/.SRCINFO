@@ -1,0 +1,16 @@
+pkgbase = python-google-crc32c
+	pkgdesc = Python wrapper of the Google CRC32C checksum, built as pure Python
+	pkgver = 1.9.1
+	pkgrel = 1
+	url = https://github.com/googleapis/python-crc32c
+	arch = any
+	license = Apache-2.0
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	source = https://files.pythonhosted.org/packages/source/g/google-crc32c/google_crc32c-1.9.1.tar.gz
+	sha256sums = e47d676744bbfbabe31c9d05f3edb826456b0f38a2522709c10f75975c628c08
+
+pkgname = python-google-crc32c
