@@ -1,0 +1,4 @@
+[python-pims]
+source = "pypi"
+pypi = "pims"
+exclude_regex = "(alpha|beta|rc|dev)"

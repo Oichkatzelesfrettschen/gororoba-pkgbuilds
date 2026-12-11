@@ -168,6 +168,7 @@ python-pauli-prop	workspace-infrastructure (private)	packaging/python-pauli-prop
 python-perceval-interop	workspace-infrastructure (private)	packaging/python-perceval-interop	99a76ed	2026-11-24T18:55:27Z
 python-perceval-quandela	workspace-infrastructure (private)	packaging/python-perceval-quandela	99a76ed	2026-11-24T18:55:27Z
 python-photutils	new	-	-	2026-12-11T01:04:00Z
+python-pims	new	-	-	2026-12-11T03:30:00Z
 python-plum-dispatch	AUR	python-plum-dispatch	2610711c4d7724b15582e95696b57a413d72032f	2026-11-24T23:10:00Z
 python-plux	workspace-infrastructure (private)	packaging/python-plux	99a76ed	2026-11-24T18:55:27Z
 python-proto-plus	AUR	python-proto-plus	dd9888f947a2369aa62e894fff442bb6caa5236f	2026-11-24T23:05:04Z

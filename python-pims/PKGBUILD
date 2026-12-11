@@ -1,0 +1,60 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-pims
+_pkg=pims
+pkgver=0.7
+pkgrel=1
+pkgdesc="Python Image Sequence: lazy, uniform access to image and video files"
+arch=('any')
+url="https://github.com/soft-matter/pims"
+license=('BSD-3-Clause')
+depends=('python' 'python-imageio' 'python-numpy>=1.19' 'python-packaging' 'python-slicerator>=0.9.8' 'python-tifffile')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/p/$_pkg/$_pkg-$pkgver.tar.gz")
+sha256sums=('55907a4c301256086d2aa4e34a5361b9109f24e375c2071e1117b9491e82946b')
+
+# _hash_notice FILE FIRST LAST NAME: install the license comment of FILE, from
+# the line holding FIRST to the line holding LAST, as LICENSE.NAME.
+_hash_notice() {
+	sed -n "/$2/,/$3/p" "$1" | sed 's/^# \{0,2\}//' >"$srcdir/LICENSE.$4"
+	grep -q 'Redistributions in binary form' "$srcdir/LICENSE.$4"
+	tr '\n' ' ' <"$srcdir/LICENSE.$4" | grep -q 'POSSIBILITY OF SUCH DAMAGE\.'
+	install -Dm644 "$srcdir/LICENSE.$4" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.$4"
+}
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+from importlib.metadata import version
+import numpy as np
+import pims
+frame = pims.Frame(np.arange(6).reshape(2, 3), frame_no=7)
+ok = frame.frame_no == 7 and frame.shape == (2, 3)
+print(pims.__file__, version('PIMS'))
+sys.exit(version('PIMS') != '$pkgver' or not pims.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 license.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	# pims/process.py vendors a NumPy function under the NumPy notice and
+	# pims/ffmpeg_reader.py carries the MIT notice of its moviepy origin; the
+	# wheel installs neither file of license text.
+	_hash_notice pims/process.py 'Copyright (c) 2005-2024, NumPy Developers' 'POSSIBILITY OF SUCH DAMAGE' numpy
+	sed -n '1,/THE SOFTWARE\.$/p' pims/ffmpeg_reader.py | sed 's/^# \{0,1\}//' >"$srcdir/LICENSE.moviepy"
+	grep -q 'Permission is hereby granted' "$srcdir/LICENSE.moviepy"
+	tr '\n' ' ' <"$srcdir/LICENSE.moviepy" | grep -q 'DEALINGS IN THE SOFTWARE\.'
+	install -Dm644 "$srcdir/LICENSE.moviepy" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.moviepy"
+}
