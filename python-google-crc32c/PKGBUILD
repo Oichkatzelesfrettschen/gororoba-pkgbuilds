@@ -16,8 +16,11 @@ sha256sums=('e47d676744bbfbabe31c9d05f3edb826456b0f38a2522709c10f75975c628c08')
 build() {
 	cd "$_pkg-$pkgver"
 	# The C extension links libcrc32c, which no repository of the build
-	# container carries; without this variable setup.py falls back to pure
-	# Python and prints no error.
+	# container carries, so this recipe ships the pure Python wheel. Importing
+	# the package emits a RuntimeWarning that the C extension is missing; a
+	# consumer that runs with warnings as errors filters it. check() requires
+	# that warning to be the only one and that no shared object ships under
+	# arch=('any').
 	CRC32C_PURE_PYTHON=1 python -m build --wheel --no-isolation
 }
 
@@ -27,16 +30,44 @@ check() {
 	mkdir -p "$srcdir/check-home"
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
-	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 	cd "$srcdir"
-	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
-from importlib.metadata import version
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
 import warnings
-warnings.simplefilter('ignore')
-import google_crc32c
-ok = google_crc32c.implementation == 'python' and google_crc32c.value(b'123456789') == 0xE3069283
-print(google_crc32c.__file__, version('google-crc32c'))
-sys.exit(version('google-crc32c') != '$pkgver' or not google_crc32c.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+from importlib.metadata import version
+
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    import google_crc32c
+
+only_fallback = all(
+    issubclass(w.category, RuntimeWarning)
+    and "c extension couldn't be imported" in str(w.message)
+    for w in caught
+)
+shared = [
+    name
+    for _, _, names in os.walk(os.environ["CHECK_ROOT"])
+    for name in names
+    if name.endswith(".so") or ".so." in name
+]
+ok = (
+    google_crc32c.implementation == "python"
+    and google_crc32c.value(b"123456789") == 0xE3069283
+    and bool(caught)
+    and only_fallback
+    and not shared
+)
+print(google_crc32c.__file__, version("google-crc32c"))
+sys.exit(
+    version("google-crc32c") != os.environ["PKGVER"]
+    or not google_crc32c.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
 }
 
 package() {
