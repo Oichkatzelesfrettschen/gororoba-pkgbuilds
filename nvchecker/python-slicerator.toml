@@ -1,0 +1,4 @@
+[python-slicerator]
+source = "pypi"
+pypi = "slicerator"
+exclude_regex = "(alpha|beta|rc|dev)"
