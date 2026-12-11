@@ -1,0 +1,25 @@
+pkgbase = python-photutils
+	pkgdesc = Source detection and photometry for astronomical images
+	pkgver = 3.1.1
+	pkgrel = 1
+	url = https://github.com/astropy/photutils
+	arch = x86_64
+	license = BSD-3-Clause
+	makedepends = cython>=3.1.2
+	makedepends = python-build
+	makedepends = python-extension-helpers
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-setuptools-scm
+	depends = python
+	depends = python-astropy>=7.0
+	depends = python-numpy>=2.0
+	depends = python-scipy>=1.15.0
+	depends = glibc
+	optdepends = python-bottleneck: faster NaN-aware statistics
+	optdepends = python-matplotlib: plotting of apertures, segmentation maps and PSF models
+	optdepends = python-tqdm: progress bars
+	source = https://files.pythonhosted.org/packages/source/p/photutils/photutils-3.1.1.tar.gz
+	sha256sums = 32ea59ea38ed910374f7d75a5498b90ef1c5e839c2804f44f25fa024587f0506
+
+pkgname = python-photutils
