@@ -66,4 +66,10 @@ package() {
 	cd "$_pkg-$pkgver"
 	python -m installer --destdir="$pkgdir" dist/*.whl
 	install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	# jenkins.pyx compiles into the jenkins extension under the HDF Group
+	# notice in its second docstring, which the wheel installs nowhere.
+	sed -n '/^HDF5 (Hierarchical Data Format 5)/,/^"""$/p' src/numcodecs/jenkins.pyx | sed '$d' >"$srcdir/LICENSE.hdf5"
+	grep -q 'Redistributions in binary form' "$srcdir/LICENSE.hdf5"
+	tr '\n' ' ' <"$srcdir/LICENSE.hdf5" | grep -q 'in binary and source code form\.'
+	install -Dm644 "$srcdir/LICENSE.hdf5" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.hdf5"
 }
