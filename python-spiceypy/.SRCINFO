@@ -1,0 +1,23 @@
+pkgbase = python-spiceypy
+	pkgdesc = Python wrapper for the NAIF SPICE Toolkit
+	pkgver = 8.4.0
+	pkgrel = 1
+	url = https://github.com/AndrewAnnex/SpiceyPy
+	arch = x86_64
+	license = MIT
+	makedepends = cmake
+	makedepends = cython>=3.1
+	makedepends = ninja
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-numpy>=2.0
+	makedepends = python-numpy<3
+	makedepends = python-scikit-build-core
+	depends = python
+	depends = python-numpy>=1.23.5
+	depends = libcspice.so=67
+	depends = glibc
+	source = https://files.pythonhosted.org/packages/source/s/spiceypy/spiceypy-8.4.0.tar.gz
+	sha256sums = bedc5ae8296094451a1ec23cefde543442dc2c086b41b9c1dbd9c07b789833e4
+
+pkgname = python-spiceypy

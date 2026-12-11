@@ -1,0 +1,20 @@
+pkgbase = python-pyavm
+	pkgdesc = Parse and write Astronomy Visualization Metadata in images
+	pkgver = 0.9.10
+	pkgrel = 1
+	url = https://github.com/astrofrog/pyavm
+	arch = any
+	license = MIT
+	license = BSD-3-Clause
+	makedepends = python-build
+	makedepends = python-hatch-vcs
+	makedepends = python-hatchling
+	makedepends = python-installer
+	depends = python
+	optdepends = python-astropy: WCS and FITS header conversion
+	optdepends = python-numpy: array handling for WCS conversion
+	optdepends = python-pillow: image validation after embedding
+	source = https://files.pythonhosted.org/packages/source/p/pyavm/pyavm-0.9.10.tar.gz
+	sha256sums = 7f607ec2d0ce73204d14eee5c545f420d4f5b7ac3f5927a7add78172f9906dc1
+
+pkgname = python-pyavm

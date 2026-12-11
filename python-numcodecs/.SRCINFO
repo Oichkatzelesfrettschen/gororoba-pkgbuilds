@@ -1,0 +1,30 @@
+pkgbase = python-numcodecs
+	pkgdesc = Buffer compression and transformation codecs for chunked array storage
+	pkgver = 0.17.1
+	pkgrel = 1
+	url = https://github.com/zarr-developers/numcodecs
+	arch = x86_64
+	license = MIT
+	license = LicenseRef-HDF-Group
+	makedepends = cython>=3.1
+	makedepends = meson>=1.6.0
+	makedepends = meson-python>=0.17
+	makedepends = ninja
+	makedepends = pkgconf
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools-scm>=6.2
+	depends = python
+	depends = python-numpy>=2.0
+	depends = python-typing_extensions
+	depends = blosc
+	depends = lz4
+	depends = zstd
+	depends = glibc
+	optdepends = python-crc32c: CRC-32C checksum codec
+	optdepends = python-google-crc32c: CRC-32C checksum codec
+	optdepends = python-msgpack: MsgPack codec
+	source = https://files.pythonhosted.org/packages/source/n/numcodecs/numcodecs-0.17.1.tar.gz
+	sha256sums = 5069dc01b0087c6135cbb3b043707aaf927c992fcd325248d15d907c51dd3747
+
+pkgname = python-numcodecs

@@ -1,0 +1,22 @@
+pkgbase = python-dask-image
+	pkgdesc = Distributed image processing on Dask arrays
+	pkgver = 2026.5.0
+	pkgrel = 1
+	url = https://github.com/dask/dask-image
+	arch = any
+	license = BSD-3-Clause
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools>=64
+	makedepends = python-setuptools-scm>=8
+	depends = python
+	depends = python-dask>=2024.4.1
+	depends = python-numpy>=1.18
+	depends = python-pims>=0.4.1
+	depends = python-scipy>=1.7.0
+	depends = python-tifffile>=2020.10.1
+	optdepends = python-pandas: DataFrame-backed measurements
+	source = https://files.pythonhosted.org/packages/source/d/dask-image/dask_image-2026.5.0.tar.gz
+	sha256sums = ed6b462277e691b2c12b0890ba801a0f9a00cc1894b0aa71b195a7a1419b2b00
+
+pkgname = python-dask-image

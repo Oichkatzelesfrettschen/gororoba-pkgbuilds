@@ -1,0 +1,64 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-dask-image
+_pkg=dask_image
+pkgver=2026.5.0
+pkgrel=1
+pkgdesc="Distributed image processing on Dask arrays"
+arch=('any')
+url="https://github.com/dask/dask-image"
+license=('BSD-3-Clause')
+depends=('python' 'python-dask>=2024.4.1' 'python-numpy>=1.18' 'python-pims>=0.4.1' 'python-scipy>=1.7.0' 'python-tifffile>=2020.10.1')
+optdepends=('python-pandas: DataFrame-backed measurements')
+makedepends=('python-build' 'python-installer' 'python-setuptools>=64' 'python-setuptools-scm>=8')
+source=("https://files.pythonhosted.org/packages/source/d/dask-image/$_pkg-$pkgver.tar.gz")
+sha256sums=('ed6b462277e691b2c12b0890ba801a0f9a00cc1894b0aa71b195a7a1419b2b00')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
+from importlib.metadata import version
+
+import dask.array as da
+import numpy as np
+
+import dask_image
+import dask_image.imread
+from dask_image import ndfilters, ndmeasure
+
+impulse = np.zeros((8, 8))
+impulse[3, 3] = 1.0
+smooth = ndfilters.uniform_filter(da.from_array(impulse, chunks=4), size=3).compute()
+want = np.zeros((8, 8))
+want[2:5, 2:5] = 1 / 9
+image = np.arange(64.0).reshape(8, 8)
+total = float(ndmeasure.sum_labels(da.from_array(image, chunks=4)).compute())
+ok = np.allclose(smooth, want, rtol=0, atol=1e-12) and total == 2016.0
+print(dask_image.__file__, version("dask-image"))
+sys.exit(
+    version("dask-image") != os.environ["PKGVER"]
+    or not dask_image.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

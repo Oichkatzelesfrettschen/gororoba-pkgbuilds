@@ -1,0 +1,4 @@
+[python-numcodecs]
+source = "pypi"
+pypi = "numcodecs"
+exclude_regex = "(alpha|beta|rc|dev)"

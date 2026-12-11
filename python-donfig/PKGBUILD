@@ -1,0 +1,63 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-donfig
+_pkg=donfig
+pkgver=0.8.1.post1
+pkgrel=1
+pkgdesc="Python package for configuring a python package"
+arch=('any')
+url="https://github.com/pytroll/donfig"
+license=('MIT' 'BSD-3-Clause')
+depends=('python' 'python-yaml')
+makedepends=('python-build' 'python-installer' 'python-setuptools>=62.6' 'python-versioneer' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/d/$_pkg/$_pkg-$pkgver.tar.gz")
+sha256sums=('3bef3413a4c1c601b585e8d297256d0c1470ea012afa6e8461dc28bfb7c23f52')
+
+build() {
+	cd "$_pkg-$pkgver"
+	# [build-system] requires setuptools>=62.6, which the repositories satisfy,
+	# and versioneer[toml]==0.28 exactly, which they do not: they carry a later
+	# release. That pin is the only unmet requirement, so the dependency check
+	# is skipped and the sdist stays unpatched; check() compares the built
+	# version through the metadata and through donfig.__version__.
+	python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
+from importlib.metadata import version
+
+import donfig
+from donfig import Config
+
+config = Config("check")
+with config.set({"a.b": 3}):
+    ok = config.get("a.b") == 3
+print(donfig.__file__, version("donfig"), donfig.__version__)
+sys.exit(
+    version("donfig") != os.environ["PKGVER"]
+    or donfig.__version__ != os.environ["PKGVER"]
+    or not donfig.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	# DASK_LICENSE.txt is the three-clause BSD notice (Anaconda, Inc.) of the
+	# Dask code that donfig derives from; LICENSE.txt is MIT.
+	install -Dm644 DASK_LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE.dask"
+}

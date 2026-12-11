@@ -19,6 +19,7 @@ checkov-bundled	new	-	-	2026-11-24T23:10:00Z
 coin-or-coinmumps	AUR	coin-or-coinmumps	5f3a873a3130c601eddaafe8a84d5912f3ea647a	2026-11-24T23:10:00Z
 coin-or-ipopt	AUR	coin-or-ipopt	01ff8628d875f8a9dd85a8370dcaf7b0db6e76c6	2026-11-24T23:10:00Z
 coin-or-qpoases	AUR	coin-or-qpoases	b92f5a833fc480db709301cf025e6a495981db27	2026-11-24T23:10:00Z
+cspice	new	-	-	2026-12-11T03:30:00Z
 cuquantum	workspace-infrastructure (private)	packaging/cuquantum	99a76ed	2026-11-24T18:55:27Z
 cvcuda-bin	PKGBUILDS	local/cvcuda-bin	6ae84a5e582139c6515451b297f02a256818eb1e	2026-11-24T18:54:38Z
 datasette	PKGBUILDS	datasette	6ae84a5e582139c6515451b297f02a256818eb1e	2026-11-24T18:54:38Z
@@ -115,13 +116,16 @@ python-constructs	workspace-infrastructure (private)	packaging/python-constructs
 python-cotengra	AUR	python-cotengra	ab48180f1598d9872c26dfe04a6593cd9de4d9dd	2026-12-04T01:15:52Z
 python-cuquantum	workspace-infrastructure (private)	packaging/python-cuquantum	99a76ed	2026-11-24T18:55:27Z
 python-cytoolz	workspace-infrastructure (private)	packaging/python-cytoolz	99a76ed	2026-11-24T18:55:27Z
+python-dask-image	new	-	-	2026-12-11T03:30:00Z
 python-dicom2nifti	new	-	-	2026-11-30T03:50:00Z
 python-docplex	AUR	python-docplex	6857d7348dda25955de0b2af6346a067b693a99e	2026-11-24T23:10:00Z
+python-donfig	new	-	-	2026-12-11T03:30:00Z
 python-duet	new	-	-	2026-11-24T23:06:35Z
 python-eigenkit	workspace-infrastructure (private)	packaging/python-eigenkit	99a76ed	2026-11-24T18:55:27Z
 python-exqalibur	workspace-infrastructure (private)	packaging/python-exqalibur	99a76ed	2026-11-24T18:55:27Z
 python-flint	workspace-infrastructure (private)	packaging/python-flint	99a76ed	2026-11-24T18:55:27Z
 python-galgebra	workspace-infrastructure (private)	packaging/python-galgebra	99a76ed	2026-11-24T18:55:27Z
+python-google-crc32c	new	-	-	2026-12-11T03:30:00Z
 python-grapheme	new	-	-	2026-11-24T23:07:02Z
 python-httpx-sse	PKGBUILDS	local/python-httpx-sse	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 python-hupper	PKGBUILDS	python-hupper	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
@@ -147,6 +151,7 @@ python-mathdunders	workspace-infrastructure (private)	packaging/python-mathdunde
 python-merlinquantum	workspace-infrastructure (private)	packaging/python-merlinquantum	99a76ed	2026-11-24T18:55:27Z
 python-mthree	workspace-infrastructure (private)	packaging/python-mthree	99a76ed	2026-11-24T18:55:27Z
 python-nibabel	new	-	-	2026-11-30T03:50:00Z
+python-numcodecs	new	-	-	2026-12-11T03:30:00Z
 python-numdifftools	AUR	python-numdifftools	7ec573a073af5e5e372009edac7c9efd0fcd9e52	2026-12-04T01:16:08Z
 python-numpy-flint-arb	workspace-infrastructure (private)	packaging/python-numpy-flint-arb	99a76ed	2026-11-24T18:55:27Z
 python-numpy-quaddtype	workspace-infrastructure (private)	packaging/python-numpy-quaddtype	99a76ed	2026-11-24T18:55:27Z
@@ -168,6 +173,7 @@ python-pauli-prop	workspace-infrastructure (private)	packaging/python-pauli-prop
 python-perceval-interop	workspace-infrastructure (private)	packaging/python-perceval-interop	99a76ed	2026-11-24T18:55:27Z
 python-perceval-quandela	workspace-infrastructure (private)	packaging/python-perceval-quandela	99a76ed	2026-11-24T18:55:27Z
 python-photutils	new	-	-	2026-12-11T01:04:00Z
+python-pims	new	-	-	2026-12-11T03:30:00Z
 python-plum-dispatch	AUR	python-plum-dispatch	2610711c4d7724b15582e95696b57a413d72032f	2026-11-24T23:10:00Z
 python-plux	workspace-infrastructure (private)	packaging/python-plux	99a76ed	2026-11-24T18:55:27Z
 python-proto-plus	AUR	python-proto-plus	dd9888f947a2369aa62e894fff442bb6caa5236f	2026-11-24T23:05:04Z
@@ -176,6 +182,7 @@ python-publication	workspace-infrastructure (private)	packaging/python-publicati
 python-py-build-cmake	AUR	python-py-build-cmake	6448c53f535c362c656868c1d24396eff046cae4	2026-11-25T16:45:00Z
 python-pyadic	workspace-infrastructure (private)	packaging/python-pyadic	99a76ed	2026-11-24T18:55:27Z
 python-pyathena	workspace-infrastructure (private)	packaging/python-pyathena	99a76ed	2026-11-24T18:55:27Z
+python-pyavm	new	-	-	2026-12-11T03:30:00Z
 python-pybase64	AUR	python-pybase64	6083a79737bab5cc1cead2330fce13c1aff760ed	2026-11-24T23:40:00Z
 python-pycrate	PKGBUILDS	python-pycrate	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 python-pyoctonion	workspace-infrastructure (private)	packaging/python-pyoctonion	99a76ed	2026-11-24T18:55:27Z
@@ -218,6 +225,7 @@ python-quimb	AUR	python-quimb	7b9ab4a53fc3a86dca6ad334de3b789e35aaf336	2026-12-0
 python-qutip	AUR	python-qutip	3da715bc4f8c146fcb9a403545b26a84158de16f	2026-11-24T23:05:04Z
 python-qwasm	new	-	-	2026-11-24T23:06:00Z
 python-redshift-connector	workspace-infrastructure (private)	packaging/python-redshift-connector	99a76ed	2026-11-24T18:55:27Z
+python-reproject	new	-	-	2026-12-11T03:30:00Z
 python-runningman	workspace-infrastructure (private)	packaging/python-runningman	99a76ed	2026-11-24T18:55:27Z
 python-rustworkx	AUR	python-rustworkx	df8564e3123b1a903f1f6482e5675a740d13156b	2026-11-24T23:15:00Z
 python-sagemaker-core	workspace-infrastructure (private)	packaging/python-sagemaker-core	99a76ed	2026-11-24T18:55:27Z
@@ -226,7 +234,9 @@ python-scipy-doctest	AUR	python-scipy-doctest	422993a88c4994e7ec4afcff3867b9eafa
 python-scmver	workspace-infrastructure (private)	packaging/python-scmver	99a76ed	2026-11-24T18:55:27Z
 python-scramp	workspace-infrastructure (private)	packaging/python-scramp	99a76ed	2026-11-24T18:55:27Z
 python-seekpath	AUR	python-seekpath	1365235237dd4e032f62a2aa158a63523a46281a	2026-11-24T23:05:46Z
+python-slicerator	new	-	-	2026-12-11T03:30:00Z
 python-smdebug-rulesconfig	workspace-infrastructure (private)	packaging/python-smdebug-rulesconfig	99a76ed	2026-11-24T18:55:27Z
+python-spiceypy	new	-	-	2026-12-11T03:30:00Z
 python-splitoct	workspace-infrastructure (private)	packaging/python-splitoct	99a76ed	2026-11-24T18:55:27Z
 python-stim	workspace-infrastructure (private)	packaging/python-stim	99a76ed	2026-11-24T18:55:27Z
 python-tensornetwork	new	-	-	2026-11-24T23:06:00Z
@@ -235,6 +245,7 @@ python-typedunits	AUR	python-typedunits	a7acf3ede41062782fbbd13576c1bec586036ac6
 python-types-array-api	workspace-infrastructure (private)	packaging/python-types-array-api	99a76ed	2026-11-24T18:55:27Z
 python-ubelt	AUR	python-ubelt	6479e348a5ccffd20248989e2432d550ee7b48c4	2026-12-04T01:16:05Z
 python-xdoctest	AUR	python-xdoctest	8ad6f78bce6e51f641a36a7837a220a362e7ca3a	2026-12-04T01:16:04Z
+python-zarr	new	-	-	2026-12-11T03:30:00Z
 python-zendriver	new	-	-	2026-11-24T23:05:46Z
 qbraid-stack	workspace-infrastructure (private)	packaging/qbraid-stack	99a76ed	2026-11-24T18:55:27Z
 qcsuper	PKGBUILDS	qcsuper	6ae84a5e582139c6515451b297f02a256818eb1e	2026-11-24T18:54:38Z

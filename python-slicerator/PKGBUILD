@@ -1,0 +1,52 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-slicerator
+_pkg=slicerator
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Lazy-loading, fancy-sliceable iterable"
+arch=('any')
+url="https://github.com/soft-matter/slicerator"
+license=('BSD-3-Clause')
+depends=('python')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/s/slicerator/$_pkg-$pkgver.tar.gz")
+sha256sums=('44010a7f5cd87680c07213b5cabe81d1fb71252962943e5373ee7d14605d6046')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
+from importlib.metadata import version
+
+import slicerator
+
+frames = slicerator.Slicerator.from_func(lambda i: i * i, length=10)
+ok = list(frames[2:5]) == [4, 9, 16]
+print(slicerator.__file__, version("slicerator"))
+sys.exit(
+    version("slicerator") != os.environ["PKGVER"]
+    or not slicerator.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
