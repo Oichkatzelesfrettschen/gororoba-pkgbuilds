@@ -1,0 +1,26 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-astropy-healpix
+_pkg=astropy_healpix
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="HEALPix pixelization for Astropy"
+arch=('x86_64')
+url="https://github.com/astropy/astropy-healpix"
+license=('BSD-3-Clause')
+depends=('python' 'python-astropy>=6.1' 'python-numpy>=2' 'glibc')
+makedepends=('python-build' 'python-extension-helpers' 'python-installer' 'python-setuptools' 'python-setuptools-scm')
+source=("https://files.pythonhosted.org/packages/source/a/astropy-healpix/$_pkg-$pkgver.tar.gz")
+sha256sums=('0e3f1c94064c45da779900cb90c938df7aef99a924abb23eeb893b16540e77e6')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	install -Dm644 cextern/astrometry.net/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.astrometry.net"
+}
