@@ -4,7 +4,9 @@ Eleven recipes: cspice 67, python-spiceypy 8.4.0, python-slicerator 1.1.0, pytho
 2026.5.0, python-donfig 0.8.1.post1, python-google-crc32c 1.9.1, python-numcodecs 0.17.1, python-zarr 3.4.2,
 python-pyavm 0.9.10 and python-reproject 0.21.0. Review tier T3 by size (1461 added lines at the reviewed head).
 One pass at be7d1cc on one brief: codex (gpt-6.2-sol, high) as reviewer and agy gemini-4-neon-high as adversarial
-reviewer; both exited 0 with the tree unchanged. Advisor last. The hosted Codex round follows this record.
+reviewer; both exited 0 with the tree unchanged. A second pass by the same pair at high read d85de60, the
+artifact exclusion (table below). The owner declined the offer of further readers (2026-12-11). Advisor last.
+The hosted Codex round follows this record.
 
 Condition of the pass: be7d1cc held main as of pull request 40 only, so the four astronomy recipes in the tree the
 pair read predated the second-pass fixes of pull request 41. Both reports name this. Their findings on the eleven
@@ -12,7 +14,7 @@ recipes stand; edb7291 merges main, after which the four recipes and docs/review
 
 | Finding | Reviewer | Disposition |
 |---|---|---|
-| CI uploads the built cspice package (library and headers) in the public packages artifact, while the NAIF rules bar redistribution of the unmodified toolkit without clearance and call inclusion in a package supporting a tool appropriate | codex 1, Neon 5 | Open, owner decision: asked 2026-12-11; .github/workflows/ci.yml is unchanged until the answer. The repository holds the rules text and no toolkit code |
+| CI uploads the built cspice package (library and headers) in the public packages artifact, while the NAIF rules bar redistribution of the unmodified toolkit without clearance and call inclusion in a package supporting a tool appropriate | codex 1, Neon 5 | Fixed (d85de60, ff9a360) on the owner's ruling of 2026-12-11, "Keep it out of the artifact": the archive step drops each recipe directory named in ARTIFACT_EXCLUDE (cspice) and fails when one remains; the artifact of run 48829352027 at d85de60 lists eleven recipe directories and no cspice member. The repository holds the rules text and no toolkit code. Six earlier artifacts of this branch hold the cspice packages until they expire or the owner approves their deletion |
 | cspice compiles with -w, which silences every warning | codex 2, Neon 6 | Fixed (f5f45fd, 89e0056): the compile uses the options of the toolkit's own mkprodct.csh (-ansi -m64 -fPIC -DNON_UNIX_STDIO, -O2 from CFLAGS) and no -Wno-error flag; run 48717388050 builds with five upstream warnings printed (three -Wformat=, one -Wunused-result, one -Wpointer-to-int-cast) |
 | The spiceypy check cannot tell which CSPICE library it loads, and the CMake fallback routes are unverified | codex 3, Neon 8 | Fixed (f2f75d7): check() requires the set of mapped libcspice files to equal the system library, the DT_NEEDED entry of the Cython extension, and no libcspice file under the install root; the CI log prints {'/usr/lib/libcspice.so.67'}. Read from the sdist: FetchContent is the one fetch route, closed by FETCHCONTENT_FULLY_DISCONNECTED=ON, and build() unsets SPICEYPY_CSPICE_PREFIX |
 | A cspice bump removes the SONAME an installed spiceypy needs, and both checks hardcode CSPICE_N0067 | codex 4, Neon 9 | Fixed (f5f45fd, f2f75d7, a8b6b25): cspice provides libcspice.so=67 and python-spiceypy depends on it; both expected strings derive from the version; docs/package-update-ci.md lists the pair as coupled |
@@ -30,6 +32,30 @@ recipes stand; edb7291 merges main, after which the four recipes and docs/review
 | Redundant makedepends, unverified [build-system] bounds, an optdepends name with no recipe | Neon 13 | Fixed and checked: the makedepends of each recipe equal its sdist's [build-system] table with bounds (read 2026-12-11); python-numpy stays in the makedepends of reproject and spiceypy for a build bound that differs from the runtime floor; python-crc32c is in extra |
 | The shared CI container can hide a missing makedepends entry | Neon 13 | Boundary: the clean chroot is planned in docs/package-update-ci.md; the row above is the check that stands in for it |
 
+## Second pass: the artifact exclusion (d85de60)
+
+Tier T3 by path (.github/workflows). codex (gpt-6.2-sol, high) and agy gemini-4-neon-high read d85de60 on one brief
+of seven claims; both exited 0 with the tree unchanged. Both confirmed that GNU tar 1.35 with --anchored
+--no-wildcards drops ./cspice and its members and keeps ./python-cspice and ./cspice-extra, that the YAML block
+reaches the shell as written, that no other step, job or workflow uploads or publishes a package, that the added
+documentation sentence matches the workflow and the NAIF text, and that a list under ci/ would enforce no more
+than the list in the workflow file, since a pull_request run takes the workflow from the merge revision.
+
+| Finding | Reviewer | Disposition |
+|---|---|---|
+| The check pipes tar -tf into grep -q inside an if, so a failed listing reads as absence | codex (Medium), Neon 1 (High) | Fixed (ff9a360): the step lists the archive once outside a pipeline under set -e and reads the listing in a shell loop; a planted failing listing ends the step with exit 1 |
+| The directory name enters a regular expression unescaped | Neon 1 | Fixed (ff9a360): member names are matched as fixed strings by a case pattern, and an ARTIFACT_EXCLUDE entry outside [a-z0-9@._+-] or with a leading dot fails the step |
+| A build of cspice alone uploads an archive with no package | Neon 2 (Low) | Fixed (ff9a360): the step removes an archive that holds no package, and upload-artifact ignores the missing file |
+| The step expands ARTIFACT_EXCLUDE unquoted without set -f | Neon 3 (Low) | Fixed (ff9a360): set -f follows the one glob the step needs |
+| The shellcheck job reads scripts/*.sh and the recipes, not inline steps | Neon 3 (Low) | Boundary: the build job takes scripts/ from the base revision, so a new script would be absent from this pull request's own run. The step text passed shellcheck -S style -s sh in the authoring session, and the run block parsed from the YAML equals that text |
+| The file inventory of the python-spiceypy package was not inspected | codex, claim 5 undecided | Refuted as a gap: the package built at 947253e lists one shared object, spiceypy/cyice/cyice.cpython-314-x86_64-linux-gnu.so, no libcspice file, and depends on libcspice.so=67 |
+| Earlier artifacts of the branch stay downloadable | Neon 4 (note) | Open, owner decision: six artifacts hold the cspice packages; a deletion waits for the owner's approval |
+
+The repaired step ran in the authoring session against eight planted cases with GNU tar 1.35: an excluded
+directory beside names that contain its name (archive without it), the excluded recipe alone (no archive), a
+name with a wildcard (exit 1), the exclusion disabled (exit 1, archive removed), a failing listing (exit 1), no
+excluded recipe present, two entries, and no package at all.
+
 ## Conditions
 
 - The implementer ran one Python process with an sdist directory as its working directory, which imported
@@ -42,4 +68,5 @@ recipes stand; edb7291 merges main, after which the four recipes and docs/review
 ## Validation
 
 Hosted CI run 48717388050 at 89e0056: six jobs pass and the build log prints recipe NAME built for the eleven
-recipes and for python-astropy-healpix, with no skipped or refused line.
+recipes and for python-astropy-healpix, with no skipped or refused line. Hosted CI run 48829352027 at d85de60:
+six jobs pass and the uploaded archive holds no cspice member.
