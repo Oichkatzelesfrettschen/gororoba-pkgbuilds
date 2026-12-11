@@ -1,0 +1,4 @@
+[python-photutils]
+source = "pypi"
+pypi = "photutils"
+exclude_regex = "(alpha|beta|rc|dev)"

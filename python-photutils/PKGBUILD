@@ -1,0 +1,68 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-photutils
+_pkg=photutils
+pkgver=3.1.1
+pkgrel=1
+pkgdesc="Source detection and photometry for astronomical images"
+arch=('x86_64')
+url="https://github.com/astropy/photutils"
+license=('BSD-3-Clause')
+depends=('python' 'python-astropy>=7.0' 'python-numpy>=2.0' 'python-scipy>=1.15.0' 'glibc')
+optdepends=(
+  'python-bottleneck: faster NaN-aware statistics'
+  'python-matplotlib: plotting of apertures, segmentation maps and PSF models'
+  'python-tqdm: progress bars'
+)
+makedepends=(
+  'cython>=3.1.2'
+  'cython<4'
+  'python-build'
+  'python-extension-helpers>=1.4'
+  'python-extension-helpers<2'
+  'python-installer'
+  'python-setuptools>=77.0.1'
+  'python-setuptools-scm>=8.2'
+)
+source=("https://files.pythonhosted.org/packages/source/p/$_pkg/$_pkg-$pkgver.tar.gz")
+sha256sums=('32ea59ea38ed910374f7d75a5498b90ef1c5e839c2804f44f25fa024587f0506')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
+from importlib.metadata import version
+
+import photutils
+
+from photutils.geometry import circular_overlap_grid
+
+area = 0.25 * float(circular_overlap_grid(-1.0, 1.0, -1.0, 1.0, 4, 4, 1.0, 1, 1).sum())
+ok = abs(area - 3.141592653589793) < 1e-9
+print(photutils.__file__, version("photutils"))
+sys.exit(
+    version("photutils") != os.environ["PKGVER"]
+    or not photutils.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.rst "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

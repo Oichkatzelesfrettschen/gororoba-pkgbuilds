@@ -1,0 +1,82 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-astropy-healpix
+_pkg=astropy_healpix
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="HEALPix pixelization for Astropy"
+arch=('x86_64')
+url="https://github.com/astropy/astropy-healpix"
+license=('BSD-3-Clause')
+depends=('python' 'python-astropy>=6.1' 'python-numpy>=2' 'glibc')
+makedepends=(
+  'python-build'
+  'python-extension-helpers>=1.3'
+  'python-extension-helpers<2'
+  'python-installer'
+  'python-setuptools>=77.0.1'
+  'python-setuptools-scm'
+)
+source=("https://files.pythonhosted.org/packages/source/a/astropy-healpix/$_pkg-$pkgver.tar.gz")
+sha256sums=('0e3f1c94064c45da779900cb90c938df7aef99a924abb23eeb893b16540e77e6')
+
+# _notice_source FILE HOLDER NAME: install a compiled source whose header
+# comment is the only copy of its license notice, after checking that the
+# header names HOLDER and carries the binary-redistribution clause.
+_notice_source() {
+	grep -qF "$2" "$1"
+	grep -qF 'Redistributions in binary form' "$1"
+	install -Dm644 "$1" "$pkgdir/usr/share/licenses/$pkgname/$3"
+}
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
+from importlib.metadata import version
+
+import astropy_healpix
+
+from astropy_healpix import healpy
+
+pixel = int(healpy.ang2pix(16, 0.5, 0.5))
+theta, phi = healpy.pix2ang(16, pixel)
+ok = (
+    healpy.nside2npix(16) == 3072
+    and pixel == 183
+    and abs(float(theta) - 0.5) < 0.07
+    and abs(float(phi) - 0.5) < 0.2
+)
+print(astropy_healpix.__file__, version("astropy-healpix"))
+sys.exit(
+    version("astropy-healpix") != os.environ["PKGVER"]
+    or not astropy_healpix.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	install -Dm644 cextern/astrometry.net/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.astrometry.net"
+	# The extension compiles these two sources, whose header comments are the
+	# only copies of the notices their binary-redistribution clauses require.
+	_notice_source cextern/numpy/ieee754.h 'NumPy Developers' LICENSE.numpy.ieee754.h
+	_notice_source cextern/astrometry.net/qsort_reentrant.c \
+		'The Regents of the University of California' LICENSE.bsd.qsort_reentrant.c
+}

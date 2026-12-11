@@ -1,0 +1,27 @@
+pkgbase = python-astroquery
+	pkgdesc = Access online astronomical data resources from Python
+	pkgver = 0.4.12
+	pkgrel = 1
+	url = https://github.com/astropy/astroquery
+	arch = any
+	license = BSD-3-Clause
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools>=70.1
+	makedepends = python-setuptools-scm
+	depends = python
+	depends = python-astropy>=5.0
+	depends = python-beautifulsoup4>=4.10
+	depends = python-html5lib>=0.999
+	depends = python-keyring>=23.0
+	depends = python-numpy>=1.22
+	depends = python-pyvo>=1.5
+	depends = python-requests>=2.26
+	optdepends = python-astropy-healpix: HEASARC and hips2fits queries
+	optdepends = python-boto3: MAST cloud data access
+	optdepends = python-pillow: hips2fits image decoding
+	source = https://files.pythonhosted.org/packages/source/a/astroquery/astroquery-0.4.12.tar.gz
+	sha256sums = dd222dda7a200cd1851914b917236181c3ceffabb8fed9f7be6462396594bcde
+
+pkgname = python-astroquery

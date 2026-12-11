@@ -82,6 +82,8 @@ python-amazon-braket-default-simulator	workspace-infrastructure (private)	packag
 python-amazon-braket-schemas	workspace-infrastructure (private)	packaging/python-amazon-braket-schemas	99a76ed	2026-11-24T18:55:27Z
 python-amazon-braket-sdk	workspace-infrastructure (private)	packaging/python-amazon-braket-sdk	99a76ed	2026-11-24T18:55:27Z
 python-amazon-ion	workspace-infrastructure (private)	packaging/python-amazon-ion	99a76ed	2026-11-24T18:55:27Z
+python-astropy-healpix	new	-	-	2026-12-11T01:04:00Z
+python-astroquery	new	-	-	2026-12-11T01:04:00Z
 python-asyncio-atexit	new	-	-	2026-11-24T23:05:46Z
 python-autoray	AUR	python-autoray	21137f5590ddec2c4411beaccca7e753a83e9097	2026-12-04T01:15:48Z
 python-aws-bedrock-token-generator	workspace-infrastructure (private)	packaging/python-aws-bedrock-token-generator	99a76ed	2026-11-24T18:55:27Z
@@ -165,6 +167,7 @@ python-ortools	new	-	-	2026-11-24T23:10:00Z
 python-pauli-prop	workspace-infrastructure (private)	packaging/python-pauli-prop	99a76ed	2026-11-24T18:55:27Z
 python-perceval-interop	workspace-infrastructure (private)	packaging/python-perceval-interop	99a76ed	2026-11-24T18:55:27Z
 python-perceval-quandela	workspace-infrastructure (private)	packaging/python-perceval-quandela	99a76ed	2026-11-24T18:55:27Z
+python-photutils	new	-	-	2026-12-11T01:04:00Z
 python-plum-dispatch	AUR	python-plum-dispatch	2610711c4d7724b15582e95696b57a413d72032f	2026-11-24T23:10:00Z
 python-plux	workspace-infrastructure (private)	packaging/python-plux	99a76ed	2026-11-24T18:55:27Z
 python-proto-plus	AUR	python-proto-plus	dd9888f947a2369aa62e894fff442bb6caa5236f	2026-11-24T23:05:04Z
@@ -182,6 +185,7 @@ python-pyscf	AUR	python-pyscf	ff097df6f8300af8ca40bfda7cd276eee3ac3d80	2026-11-2
 python-pytest-responses	workspace-infrastructure (private)	packaging/python-pytest-responses	99a76ed	2026-11-24T18:55:27Z
 python-pytket	new	-	-	2026-11-24T23:06:00Z
 python-pyutilib	AUR	python-pyutilib	f9a30ebbb7300c6d4188ba68a7249af4a78d55fc	2026-11-24T23:10:00Z
+python-pyvo	new	-	-	2026-12-11T01:04:00Z
 python-qcog	workspace-infrastructure (private)	packaging/python-qcog	99a76ed	2026-11-24T18:55:27Z
 python-qiskit	workspace-infrastructure (private)	packaging/python-qiskit	99a76ed	2026-11-24T18:55:27Z
 python-qiskit-addon-aqc-tensor	AUR	python-qiskit-addon-aqc-tensor	1703c066da5bc11f5491e546d0efe434d5c3a01c	2026-11-24T23:10:00Z

@@ -1,0 +1,73 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-astroquery
+_pkg=astroquery
+pkgver=0.4.12
+pkgrel=1
+pkgdesc="Access online astronomical data resources from Python"
+arch=('any')
+url="https://github.com/astropy/astroquery"
+license=('BSD-3-Clause' 'MIT')
+depends=(
+  'python'
+  'python-astropy>=5.0'
+  'python-beautifulsoup4>=4.10'
+  'python-html5lib>=0.999'
+  'python-keyring>=23.0'
+  'python-numpy>=1.22'
+  'python-pyvo>=1.5'
+  'python-requests>=2.26'
+)
+optdepends=(
+  'python-astropy-healpix: HEASARC and hips2fits queries'
+  'python-boto3: MAST cloud data access'
+  'python-pillow: hips2fits image decoding'
+)
+makedepends=('python-build' 'python-installer' 'python-setuptools>=70.1' 'python-setuptools-scm')
+source=("https://files.pythonhosted.org/packages/source/a/$_pkg/$_pkg-$pkgver.tar.gz")
+sha256sums=('dd222dda7a200cd1851914b917236181c3ceffabb8fed9f7be6462396594bcde')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
+from importlib.metadata import version
+
+import astroquery
+
+import astroquery.query
+import astroquery.utils.tap
+from astroquery.utils import commons
+
+position = commons.parse_coordinates("00h42m44.3s +41d16m09s")
+ok = abs(position.ra.deg - 10.684583) < 1e-5 and abs(position.dec.deg - 41.269167) < 1e-5
+print(astroquery.__file__, version("astroquery"))
+sys.exit(
+    version("astroquery") != os.environ["PKGVER"]
+    or not astroquery.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.rst "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	# astroquery/utils/schema.py ships in the wheel under the MIT notice of
+	# licenses/SCHEMA.rst, which the wheel's license-files setting leaves out.
+	install -Dm644 licenses/SCHEMA.rst "$pkgdir/usr/share/licenses/$pkgname/LICENSE.schema"
+}
