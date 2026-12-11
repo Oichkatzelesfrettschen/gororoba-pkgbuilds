@@ -6,9 +6,10 @@ pkgbase = python-astropy-healpix
 	arch = x86_64
 	license = BSD-3-Clause
 	makedepends = python-build
-	makedepends = python-extension-helpers
+	makedepends = python-extension-helpers>=1.3
+	makedepends = python-extension-helpers<2
 	makedepends = python-installer
-	makedepends = python-setuptools
+	makedepends = python-setuptools>=77.0.1
 	makedepends = python-setuptools-scm
 	depends = python
 	depends = python-astropy>=6.1

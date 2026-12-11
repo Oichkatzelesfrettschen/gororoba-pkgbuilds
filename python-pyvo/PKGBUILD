@@ -22,6 +22,23 @@ build() {
 	python -m build --wheel --no-isolation
 }
 
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root" PYTHONPATH="$srcdir/check-root$_site" python -c "import os, sys
+from importlib.metadata import version
+import pyvo
+import pyvo.dal, pyvo.registry, pyvo.io.vosi
+ok = callable(pyvo.dal.TAPService) and callable(pyvo.regsearch)
+print(pyvo.__file__, version('pyvo'))
+sys.exit(version('pyvo') != '$pkgver' or not pyvo.__file__.startswith(os.environ['CHECK_ROOT']) or not ok)"
+}
+
 package() {
 	cd "$_pkg-$pkgver"
 	python -m installer --destdir="$pkgdir" dist/*.whl
