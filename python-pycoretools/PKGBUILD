@@ -27,6 +27,7 @@ prepare() {
 	# default; it now compares with the global method read before mapThreads.
 	sed -i -e '/^def test_global_context_unaffected_by_start_method/a\    _start0 = multiprocessing.get_context().get_start_method()' \
 		-e 's/get_start_method() == default_start_method$/get_start_method() == _start0/' tests/test_concurrency_mapThreads.py
+	grep -q '^    _start0 = multiprocessing' tests/test_concurrency_mapThreads.py
 	test "$(grep -c '== _start0$' tests/test_concurrency_mapThreads.py)" = 3
 }
 
