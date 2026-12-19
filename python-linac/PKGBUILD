@@ -23,12 +23,17 @@ build() {
 	python -m build --wheel --no-isolation
 }
 
-# The CPU tests run without pycuda; the CUDA tests skip when pycuda is absent.
-# Tests that read cached matrices are left out: the sdist ships no data files.
+# The CPU tests run without pycuda; the galois test skips when galois is absent.
+# Left out: test_linear_system, test_null_space, test_sparse_matrix_tools and
+# test_row_reduce_random_cuda read cached matrices the sdist does not ship;
+# test_cuda_concurrency needs a CUDA device; test_tensor_function imports
+# diskcache, which is not a dependency.
 check() {
 	cd "$_pkg-$pkgver"
 	PYTHONPATH="$PWD" python -m pytest -o addopts='' \
-		tests/test_permutations.py tests/test_row_reduce_random.py
+		tests/test_permutations.py tests/test_row_reduce_random.py \
+		tests/test_vector_spaces_over_number_fields.py \
+		tests/test_vector_spaces_over_function_fields.py
 }
 
 package() {
