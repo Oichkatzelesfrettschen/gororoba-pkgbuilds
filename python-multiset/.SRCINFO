@@ -1,0 +1,18 @@
+pkgbase = python-multiset
+	pkgdesc = An implementation of a multiset
+	pkgver = 3.2.0
+	pkgrel = 1
+	url = https://github.com/wheerd/multiset
+	arch = any
+	license = MIT
+	checkdepends = python-pytest
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-setuptools-scm
+	makedepends = python-wheel
+	depends = python
+	source = https://files.pythonhosted.org/packages/source/m/multiset/multiset-3.2.0.tar.gz
+	sha256sums = 7c59a786284b9c339df4f219dcbb4ce5f44d3ac1b20f922636c4d789e89cf7b5
+
+pkgname = python-multiset
