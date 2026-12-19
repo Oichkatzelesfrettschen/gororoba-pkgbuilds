@@ -1,0 +1,4 @@
+[python-multiset]
+source = "pypi"
+pypi = "multiset"
+exclude_regex = "(alpha|beta|rc|dev)"
