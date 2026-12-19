@@ -4,12 +4,15 @@ Five recipes and one note: python-linac 1.0.1, python-pycoretools 0.1.1, python-
 python-multiset 3.2.0, which syngular needs, on top of python-pyadic from main; ci/build-allowlist.txt adds the
 five; docs/julia-gpu-finite-field-matrices.md surveys the Julia GPU route. Readers: agy gemini-4-neon-low and
 opencode subq-savant-1.4-free on one brief at b32e2f0, then agy gemini-4-neon-low on the delta 54ddea0..d970107.
-The hosted Codex round is skipped: Codex usage is exhausted until 2026-12-21 (owner, 2026-12-18).
+review_tier.py reads T3; the owner's reviewer ruling of 2026-12-19 for this session (agy Neon low, Savant, the
+Advisor, no Codex) answers the offer of further readers. The Advisor read last, before the merge. The hosted Codex
+round is skipped: Codex usage is exhausted until 2026-12-21 (owner, 2026-12-18).
 
 Build evidence: pull-request CI reads the allowlist from the base branch, so its build job builds none of the
 five. A clean archlinux:latest container running makepkg --syncdeps --install --cleanbuild over multiset,
-pyadic, pycoretools, syngular and linac in order passes at d970107 with every check(): 344, 29, 81 and
-16 tests passed (linac 1 skipped). The push run on main after the merge is the hosted build.
+pyadic, pycoretools, syngular and linac in order passes at 3b875a0 with every check(): 344, 29, 81 and
+16 tests passed (linac 1 skipped). scripts/build-plan.sh over the branch allowlist plans the same order and
+exit 0, so the push run on main builds the chain in dependency order; it is the hosted build.
 
 | Finding | Reviewer | Disposition |
 |---|---|---|
@@ -25,5 +28,5 @@ pyadic, pycoretools, syngular and linac in order passes at d970107 with every ch
 | The v0.5.0 dependency summary in the Julia note is incomplete | agy F-5 | Noted; the note states the commits it read |
 | Under Python 3.14 (forkserver default) pycoretools fails 5 tests, and linac fails 5 function-field tests because Progress carries an unpicklable SyncManager | container build | Fixed (212d16e): prepare() returns the module default to fork, the default of the Python 3.9 to 3.13 that upstream declares; one upstream test compares with the global method read before mapThreads |
 | Singular 4.4.1 lists the primary components of (x1^2*x2) in the opposite order | container build | Fixed (d970107): the assert compares the two pairs as a set |
-| prepare() does not guard the inserted test line | agy delta 1 | Fixed: a grep guard follows the sed |
+| prepare() does not guard the inserted test line | agy delta 1 | Fixed (5604976): a grep guard follows the sed |
 | The set comparison evaluates primary_decomposition three times | agy delta 2 | Noted: test cost only |
