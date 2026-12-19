@@ -8,8 +8,9 @@ sources; the GPU route needs `python-pycuda` and `cuda` (nvcc at run time).
 
 - `python-pyadic` is in this repository; `python-pycoretools` and
   `python-syngular` are new recipes beside this one.
-- `python-multiset` (a dependency of syngular) and `python-galois` (an
-  optional reference field) are AUR-only; no recipe here provides them.
+- `python-multiset`, a dependency of syngular, is a new recipe beside this
+  one. `python-galois`, an optional reference field, is AUR-only, and no
+  recipe here provides it.
 - Upstream pins `numpy<2.0` in its wheel metadata. The recipe builds against
   the system NumPy and leaves that metadata as upstream wrote it; the CPU
   `check()` is the evidence that the CPU routes run under the system NumPy.

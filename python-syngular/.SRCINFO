@@ -11,6 +11,7 @@ pkgbase = python-syngular
 	makedepends = python-setuptools
 	makedepends = python-wheel
 	depends = python
+	depends = python-mpmath
 	depends = python-numpy
 	depends = python-sympy
 	depends = python-packaging
