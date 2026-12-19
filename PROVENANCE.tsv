@@ -240,6 +240,7 @@ python-smdebug-rulesconfig	workspace-infrastructure (private)	packaging/python-s
 python-spiceypy	new	-	-	2026-12-11T03:30:00Z
 python-splitoct	workspace-infrastructure (private)	packaging/python-splitoct	99a76ed	2026-11-24T18:55:27Z
 python-stim	workspace-infrastructure (private)	packaging/python-stim	99a76ed	2026-11-24T18:55:27Z
+python-syngular	new	-	-	2026-12-19T16:53:07Z
 python-tensornetwork	new	-	-	2026-11-24T23:06:00Z
 python-torch-tensorrt-cp314	workspace-infrastructure (private)	packaging/python-torch-tensorrt-cp314	99a76ed	2026-11-24T18:55:27Z
 python-typedunits	AUR	python-typedunits	a7acf3ede41062782fbbd13576c1bec586036ac6	2026-11-24T23:05:04Z
