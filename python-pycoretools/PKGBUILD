@@ -14,6 +14,22 @@ checkdepends=('python-pytest')
 source=("https://files.pythonhosted.org/packages/source/${_pkg::1}/$_pkg/$_pkg-$pkgver.tar.gz")
 sha256sums=('b8eba0bc38b1feac6e01c00a4cf194963e6cdc3161939ca402e37dbcc29b9c2c')
 
+# Python 3.14 made forkserver the default start method on Linux. Under it,
+# mapThreads refuses unpicklable callables and its Progress object carries a
+# SyncManager that does not pickle, which breaks linac's function-field
+# solves; upstream declares Python 3.9 to 3.13, whose Linux default is fork,
+# so the module default returns to fork wherever the platform offers it.
+prepare() {
+	cd "$_pkg-$pkgver"
+	sed -i 's/^default_start_method = multiprocessing.get_context().get_start_method()$/default_start_method = "fork" if "fork" in multiprocessing.get_all_start_methods() else multiprocessing.get_context().get_start_method()/' pycoretools/concurrency.py
+	grep -q '^default_start_method = "fork" if' pycoretools/concurrency.py
+	# The start-method test compares the global context with the module
+	# default; it now compares with the global method read before mapThreads.
+	sed -i -e '/^def test_global_context_unaffected_by_start_method/a\    _start0 = multiprocessing.get_context().get_start_method()' \
+		-e 's/get_start_method() == default_start_method$/get_start_method() == _start0/' tests/test_concurrency_mapThreads.py
+	test "$(grep -c '== _start0$' tests/test_concurrency_mapThreads.py)" = 3
+}
+
 build() {
 	cd "$_pkg-$pkgver"
 	python -m build --wheel --no-isolation
