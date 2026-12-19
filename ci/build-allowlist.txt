@@ -42,7 +42,9 @@ python-jupytext
 python-kagglehub
 python-kagglesdk
 python-kingdon
+python-linac
 python-lineprofiler
+python-multiset
 python-nibabel
 python-numcodecs
 python-numdifftools
@@ -55,8 +57,10 @@ python-plum-dispatch
 python-proto-plus
 python-pubchempy
 python-py-build-cmake
+python-pyadic
 python-pyavm
 python-pybase64
+python-pycoretools
 python-pycrate
 python-pyomo
 python-pyscf
@@ -91,6 +95,7 @@ python-scramp
 python-seekpath
 python-slicerator
 python-spiceypy
+python-syngular
 python-tensornetwork
 python-typedunits
 python-ubelt

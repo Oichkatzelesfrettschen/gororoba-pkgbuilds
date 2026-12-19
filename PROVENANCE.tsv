@@ -144,12 +144,14 @@ python-kagglehub	workspace-infrastructure (private)	packaging/python-kagglehub	9
 python-kagglesdk	workspace-infrastructure (private)	packaging/python-kagglesdk	99a76ed	2026-11-24T18:55:27Z
 python-kingdon	workspace-infrastructure (private)	packaging/python-kingdon	99a76ed	2026-11-24T18:55:27Z
 python-langchain-oracledb	workspace-infrastructure (private)	packaging/python-langchain-oracledb	99a76ed	2026-11-24T18:55:27Z
+python-linac	new	-	-	2026-12-19T16:53:07Z
 python-lineprofiler	AUR	python-lineprofiler	85366526cc785ebbf1e7f46f46ea70134dcc32a1	2026-12-04T01:16:06Z
 python-localstack	workspace-infrastructure (private)	packaging/python-localstack	99a76ed	2026-11-24T18:55:27Z
 python-lzfse	PKGBUILDS	python-lzfse	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 python-mathdunders	workspace-infrastructure (private)	packaging/python-mathdunders	99a76ed	2026-11-24T18:55:27Z
 python-merlinquantum	workspace-infrastructure (private)	packaging/python-merlinquantum	99a76ed	2026-11-24T18:55:27Z
 python-mthree	workspace-infrastructure (private)	packaging/python-mthree	99a76ed	2026-11-24T18:55:27Z
+python-multiset	new	-	-	2026-12-19T17:32:25Z
 python-nibabel	new	-	-	2026-11-30T03:50:00Z
 python-numcodecs	new	-	-	2026-12-11T03:30:00Z
 python-numdifftools	AUR	python-numdifftools	7ec573a073af5e5e372009edac7c9efd0fcd9e52	2026-12-04T01:16:08Z
@@ -184,6 +186,7 @@ python-pyadic	workspace-infrastructure (private)	packaging/python-pyadic	99a76ed
 python-pyathena	workspace-infrastructure (private)	packaging/python-pyathena	99a76ed	2026-11-24T18:55:27Z
 python-pyavm	new	-	-	2026-12-11T03:30:00Z
 python-pybase64	AUR	python-pybase64	6083a79737bab5cc1cead2330fce13c1aff760ed	2026-11-24T23:40:00Z
+python-pycoretools	new	-	-	2026-12-19T16:53:07Z
 python-pycrate	PKGBUILDS	python-pycrate	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 python-pyoctonion	workspace-infrastructure (private)	packaging/python-pyoctonion	99a76ed	2026-11-24T18:55:27Z
 python-pyomo	AUR	python-pyomo	f24580ffe8eed437ad3e1a95a6dd4c63a6c314c8	2026-11-24T23:10:00Z
@@ -239,6 +242,7 @@ python-smdebug-rulesconfig	workspace-infrastructure (private)	packaging/python-s
 python-spiceypy	new	-	-	2026-12-11T03:30:00Z
 python-splitoct	workspace-infrastructure (private)	packaging/python-splitoct	99a76ed	2026-11-24T18:55:27Z
 python-stim	workspace-infrastructure (private)	packaging/python-stim	99a76ed	2026-11-24T18:55:27Z
+python-syngular	new	-	-	2026-12-19T16:53:07Z
 python-tensornetwork	new	-	-	2026-11-24T23:06:00Z
 python-torch-tensorrt-cp314	workspace-infrastructure (private)	packaging/python-torch-tensorrt-cp314	99a76ed	2026-11-24T18:55:27Z
 python-typedunits	AUR	python-typedunits	a7acf3ede41062782fbbd13576c1bec586036ac6	2026-11-24T23:05:04Z
