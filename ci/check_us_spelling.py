@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the lines a change adds use American spelling.
 
-Usage: python3 -I ci/check_us_spelling.py BASE [HEAD]
+Usage: python3 -I ci/check_us_spelling.py BASE [HEAD]     (from inside the repository to check)
        python3 -I ci/check_us_spelling.py --self-test
 
 A British variant is a word that typos rejects under --locale en-us and accepts under its default locale, so an
@@ -302,8 +302,8 @@ def main(arguments: list[str]) -> int:
     if len(arguments) not in (1, 2) or (arguments[0].startswith("-") and arguments != ["--self-test"]):
         print((__doc__ or "").split("\n\n")[1], file=sys.stderr)
         return 2
-    root = Path(__file__).resolve().parents[1]
     try:
+        root = Path(run(["git", "rev-parse", "--show-toplevel"], Path.cwd()).rstrip("\n"))
         require_typos(root)
         if arguments == ["--self-test"]:
             return self_test()
