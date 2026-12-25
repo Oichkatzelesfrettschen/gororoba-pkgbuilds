@@ -20,6 +20,6 @@ Reader: opencode Iceman contributor (free Go row), on 6ecea4a.
 | 4 | Without a green run on record, no run on main can become green | Fixed in 89917b7: `gh workflow run ci.yml -f base=COMMIT` |
 | 5 | The limits check refuses a quoted limit, other indentation and any mention of macOS | Fixed for the quoted limit; the rest refuses in the safe direction |
 
-Measured: the `pr.yml` runs of this pull request ended within 50 s of the first job's start (shellcheck 49 s the
-slowest), so the prediction held. A dispatched `ci.yml` run on the branch (51692415612) found no changed recipe and
+Measured: the `pr.yml` runs of this pull request ended 52 s and 50 s after the first job's start, so the prediction
+of 75 s held. A dispatched `ci.yml` run on the branch (51692415612) found no changed recipe and
 ended in success.
