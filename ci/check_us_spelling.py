@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that the lines a change adds use American spelling.
+"""Check that the lines a change adds use American spelling and hold no new emoji.
 
 Usage: python3 -I ci/check_us_spelling.py BASE [HEAD]     (from inside the repository to check)
        python3 -I ci/check_us_spelling.py --self-test
@@ -11,10 +11,17 @@ Three kinds of added text pass: Markdown code (a span or a fenced block), an ide
 already holds outside its line comments at the merge base, and what ci/us_spelling_allow.txt lists. Data files (TSV,
 JSON, CSV, BibTeX) and .txt files are out of scope, since they quote upstream titles and hold captured output.
 
-An allow-list line is "path GLOB" (files left unread) or "text PHRASE" (a quoted title, a name, an upstream
-identifier, matched as whole words); "#" starts a comment line.
+The emoji pass reads the added lines of every file git diffs as text, data files and code spans included. It reports a
+character with default emoji presentation, a pictograph from U+1F000 to U+1FAFF, and a symbol that U+FE0F or U+20E3
+forces to emoji form. Greek letters, mathematical operators, arrows, box drawing and text-default symbols below U+1F000
+such as U+2714 pass. An emoji the change removes from an unlisted file as often as it adds it is carried text. A file
+git calls binary, by content or attribute, is not read.
 
-Exit: 0 clean, 1 a British variant is added, 2 usage, git or tool failure.
+An allow-list line is "path GLOB" (files the spelling pass leaves unread), "text PHRASE" (a quoted title, a name, an
+upstream identifier, matched as whole words) or "emoji GLOB" (files whose emoji are upstream text or captured output);
+"#" starts a comment line.
+
+Exit: 0 clean, 1 a British variant or an emoji is added, 2 usage, git or tool failure.
 """
 
 from __future__ import annotations
@@ -43,6 +50,19 @@ COMMENTS = {
     (".lean",): "--|/-",
     (".v",): r"\(\*",
 }
+# Unicode 16 Emoji_Presentation and Extended_Pictographic from U+1F000 to U+1FAFF, without the arrows of U+1F800 to
+# U+1F8FF, as code point ranges.
+EMOJI_RANGES = """
+231A-231B 23E9-23EC 23F0 23F3 25FD-25FE 2614-2615 2648-2653 267F 2693 26A1 26AA-26AB 26BD-26BE 26C4-26C5 26CE 26D4
+26EA 26F2-26F3 26F5 26FA 26FD 2705 270A-270B 2728 274C 274E 2753-2755 2757 2795-2797 27B0 27BF 2B1B-2B1C 2B50 2B55
+1F000-1F0FF 1F10D-1F10F 1F12F 1F16C-1F171 1F17E-1F17F 1F18E 1F191-1F19A 1F1AD-1F1FF 1F201-1F20F 1F21A 1F22F 1F232-1F23A
+1F23C-1F23F 1F249-1F53D 1F546-1F64F 1F680-1F6FF 1F774-1F77F 1F7D5-1F7FF 1F90C-1F93A 1F93C-1F945 1F947-1FAFF
+"""
+EMOJI = re.compile(
+    ".?[\\ufe0f\\u20e3]+|["
+    + "".join("-".join(chr(int(end, 16)) for end in span.split("-")) for span in EMOJI_RANGES.split())
+    + "]"
+)
 HUNK = re.compile(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
@@ -76,19 +96,18 @@ def run(command: list[str], root: Path, text: str | None = None, ok: tuple[int, 
     return done.stdout.decode(errors="replace")
 
 
-def read_allow_list(root: Path) -> tuple[list[str], list[str]]:
+def read_allow_list(root: Path) -> tuple[list[str], list[str], list[str]]:
     file = root / ALLOW_LIST
-    globs: list[str] = []
-    phrases: list[str] = []
+    entries: dict[str, list[str]] = {"path": [], "text": [], "emoji": []}
     for number, raw in enumerate(file.read_text(encoding="utf-8").split("\n") if file.is_file() else [], 1):
         entry = raw.strip()
         if not entry or entry.startswith("#"):
             continue
         kind, _, value = entry.partition(" ")
-        if kind not in ("path", "text") or not value.strip():
-            raise CheckError(f'{ALLOW_LIST}:{number}: a line reads "path GLOB" or "text PHRASE"')
-        (globs if kind == "path" else phrases).append(value.strip())
-    return globs, sorted(phrases, key=len, reverse=True)
+        if kind not in entries or not value.strip():
+            raise CheckError(f'{ALLOW_LIST}:{number}: a line reads "path GLOB", "text PHRASE" or "emoji GLOB"')
+        entries[kind].append(value.strip())
+    return entries["path"], sorted(entries["text"], key=len, reverse=True), entries["emoji"]
 
 
 def diff_path(text: str, prefix: str) -> str:
@@ -100,7 +119,8 @@ def diff_path(text: str, prefix: str) -> str:
 def changed_lines(root: Path, base: str, head: str) -> tuple[list[Line], list[Line]]:
     """The added and removed lines of base...head, read by the line counts each hunk header states."""
     diff = run(
-        ["git", "-c", "core.quotepath=off", "diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-textconv",
+        ["git", "-c", "core.quotepath=off", "diff", "--unified=0", "--inter-hunk-context=0", "--no-color",
+         "--no-ext-diff", "--no-textconv",
          "--find-renames", "--src-prefix=a/", "--dst-prefix=b/", f"{base}...{head}", "--"],
         root,
     )  # fmt: skip
@@ -209,7 +229,7 @@ def identifier(hit: Hit) -> str:
 
 
 def findings(root: Path, base: str, head: str) -> list[Hit]:
-    globs, phrases = read_allow_list(root)
+    globs, phrases, _ = read_allow_list(root)
     added, removed = changed_lines(root, base, head)
     fork = run(["git", "merge-base", base, head], root).strip()
     carried = Counter(hit.word.lower() for hit in british(root, fork, removed, globs, phrases))
@@ -230,6 +250,24 @@ def findings(root: Path, base: str, head: str) -> list[Hit]:
     return new
 
 
+def new_emoji(root: Path, base: str, head: str) -> list[tuple[Line, str]]:
+    """The emoji base...head adds beyond those it removes, each with its line; listed files count on neither side."""
+    globs = read_allow_list(root)[2]
+    added, removed = (
+        [line for line in side if not any(fnmatchcase(line.path, glob) for glob in globs)]
+        for side in changed_lines(root, base, head)
+    )
+    carried = Counter(mark for line in removed for mark in EMOJI.findall(line.text))
+    new: list[tuple[Line, str]] = []
+    for line in added:
+        for mark in EMOJI.findall(line.text):
+            if carried[mark] > 0:
+                carried[mark] -= 1
+            else:
+                new.append((line, " ".join(f"U+{ord(character):04X}" for character in mark)))
+    return new
+
+
 def require_typos(root: Path) -> None:
     """A release changes the dictionaries, so --self-test calibrates the installed version before a verdict counts."""
     stated = run(["typos", "--version"], root).strip()
@@ -245,7 +283,10 @@ def self_test() -> int:
         "a.md": "The centre is old text.\nA plain line.\n",
         "a.py": "# The old behaviour.\ncentre = 1\n\n\ndef neighbour_ok():\n    return centre\n",
         "t.tsv": "x\ty\n",
-        ALLOW_LIST: "# names\ntext Centre National\ntext normalise\npath quoted/*\n",
+        "e.md": "Done \U0001f600.\nA plain line.\n",
+        "h.md": "\u2714\ufe0f\n",
+        "raw/k.txt": "a \u26a1\nb\nc\n",
+        ALLOW_LIST: "# names\ntext Centre National\ntext normalise\npath quoted/*\nemoji raw/*\n",
     }
     fence = "```"
     cases: list[tuple[str, dict[str, str | None], list[str]]] = [
@@ -276,6 +317,22 @@ def self_test() -> int:
         ("prose after a fenced block", {"a.md": start["a.md"] + f"{fence}\nx\n{fence}\nThe colour.\n"}, ["colour"]),
         ("a comment beside an identifier", {"a.py": start["a.py"] + "# The centre moves.\n"}, ["centre"]),
         ("a longer word than the listed one", {"a.md": start["a.md"] + "It is normalised.\n"}, ["normalised"]),
+        ("a new emoji", {"a.md": start["a.md"] + "Go \U0001f680.\n"}, ["U+1F680"]),
+        ("an emoji in a code span", {"a.md": start["a.md"] + "`\u2705`\n"}, ["U+2705"]),
+        ("an emoji in data and a log", {"t.tsv": "x\t\u2b50\n", "log.txt": "\u274c\n"}, ["U+274C", "U+2B50"]),
+        ("a symbol forced to emoji form", {"a.md": start["a.md"] + "Yes \u2714\ufe0f.\n"}, ["U+2714 U+FE0F"]),
+        ("a keycap", {"a.md": start["a.md"] + "Step 1\ufe0f\u20e3\n"}, ["U+0031 U+FE0F U+20E3"]),
+        ("another symbol forced to emoji form", {"h.md": "\u2764\ufe0f\n"}, ["U+2764 U+FE0F"]),
+        ("an emoji moved out of a listed file", {"raw/k.txt": "x\n", "a.md": start["a.md"] + "\u26a1\n"}, ["U+26A1"]),
+        ("two edits beside one line, then a file", {"raw/k.txt": "1\nb\n3\n", "z.md": "\u2705\n"}, ["U+2705"]),
+        ("text symbols", {"a.md": start["a.md"] + "\u2714 \u2194 \u03bb \u2208 \u2502 \u2605 \U0001f8b2\n"}, []),
+        ("an edited line that carries the emoji", {"e.md": "Done now \U0001f600.\nA plain line.\n"}, []),
+        ("a second emoji beside a carried one", {"e.md": "Done \U0001f600\U0001f600.\nA plain line.\n"}, ["U+1F600"]),
+        ("another emoji for a removed one", {"e.md": "Done \U0001f389.\nA plain line.\n"}, ["U+1F389"]),
+        ("a moved emoji", {"e.md": "A plain line.\n", "f.md": "Done \U0001f600.\n"}, []),
+        ("a file with an emoji renamed", {"e.md": None, "g.md": start["e.md"] + "One more.\n"}, []),
+        ("an emoji in a listed file", {"raw/server.txt": "Ready \U0001f680\n"}, []),
+        ("an emoji where the spelling pass skips", {"quoted/r.md": "\U0001f680\n"}, ["U+1F680"]),
     ]
     failed = 0
     for name, files, want in cases:
@@ -283,6 +340,8 @@ def self_test() -> int:
             root = Path(scratch)
             git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
             run([*git, "init", "-q", "-b", "main"], root)
+            # A user's setting that merges hunks and counts the lines between them.
+            run([*git, "config", "diff.interHunkContext", "5"], root)
             before: dict[str, str | None] = {**start}
             for change, message in ((before, "start"), (files, "change")):
                 for path, text in change.items():
@@ -294,6 +353,7 @@ def self_test() -> int:
                 run([*git, "add", "-A"], root)
                 run([*git, "commit", "-q", "--no-verify", "-m", message], root)
             got = [hit.word for hit in findings(root, "HEAD~1", "HEAD")]
+            got += [code for _, code in new_emoji(root, "HEAD~1", "HEAD")]
         if got != want:
             failed += 1
             print(f"self-test: {name}: reported {got}, expected {want}", file=sys.stderr)
@@ -310,7 +370,9 @@ def main(arguments: list[str]) -> int:
         require_typos(root)
         if arguments == ["--self-test"]:
             return self_test()
-        new = findings(root, arguments[0], arguments[1] if len(arguments) == 2 else "HEAD")
+        head = arguments[1] if len(arguments) == 2 else "HEAD"
+        new = findings(root, arguments[0], head)
+        emoji = new_emoji(root, arguments[0], head)
     except CheckError as error:
         print(f"check_us_spelling: {error}", file=sys.stderr)
         return 2
@@ -319,8 +381,14 @@ def main(arguments: list[str]) -> int:
     if new:
         print(f"check_us_spelling: {len(new)} British variants added; respell them, or list a quoted title, a name or")
         print(f"an upstream identifier in {ALLOW_LIST}")
+    for line, code in emoji:
+        print(f"{line.path}:{line.number}: {code}: write a word or a plain symbol")
+    if emoji:
+        print(f"check_us_spelling: {len(emoji)} emoji added; replace them, or list a file of upstream text or captured")
+        print(f'output as "emoji GLOB" in {ALLOW_LIST}')
+    if new or emoji:
         return 1
-    print("check_us_spelling: the added lines use American spelling")
+    print("check_us_spelling: the added lines use American spelling and add no emoji")
     return 0
 
 
