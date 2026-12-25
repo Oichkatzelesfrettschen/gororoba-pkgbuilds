@@ -319,3 +319,16 @@ replaces it.
   fails when one remains in its listing. The recipe still builds and passes
   its checks in the job, and a recipe that depends on it resolves it from the
   container-local repository. A host installs it by building the recipe.
+
+## D-032 A pull request answers within two minutes, and the builds run at night
+
+- Observation: over 33 pull-request runs read on 2026-12-24 the wall time had a median of 188 s and a maximum of
+  1141 s, and the build job alone took 178 s at the median and 1465 s at most. Every other job ended within 60 s.
+  The owner asked on 2026-12-24 for CI of at most two minutes in every workspace repository, with longer work in
+  nightly or weekly runs.
+- Rule: a job that a pull request or a push starts sets a limit of at most two minutes and waits for no other job;
+  `ci/check_ci_limits.sh` checks this and refuses a macOS runner in any workflow. The build job runs nightly and by
+  dispatch, from the last commit whose build run was green, and `ci/nightly_gate.sh` holds pull requests while that
+  run is red or has stopped.
+- Cost: a recipe that fails to build can reach main and is found the following night. A dispatched build on the
+  branch closes that gap for a pull request that needs it.

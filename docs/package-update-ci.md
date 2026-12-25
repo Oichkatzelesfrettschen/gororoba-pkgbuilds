@@ -70,6 +70,12 @@ paru ignores every manifest name (D-003).
 
 ## CI as implemented
 
+`.github/workflows/pr.yml` runs on pull requests and on pushes to main, and each run ends within two minutes of its
+runners' start (D-032): the scrub, shellcheck, calibration, recipe-invariant, .SRCINFO, namcap and spelling checks.
+`.github/workflows/ci.yml` builds each night the recipes that changed on main since its last green run.
+`ci/nightly_gate.sh` holds a pull request while the newest build run on main is red or older than three days. A
+pull request that bumps a recipe builds before its merge by `gh workflow run ci.yml --ref BRANCH`.
+
 The `build` job of `.github/workflows/ci.yml` runs in one `archlinux:base-devel`
 container on a GitHub-hosted runner. The job installs git and sudo, creates a
 non-root `builder` user, and runs
