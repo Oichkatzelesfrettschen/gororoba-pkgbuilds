@@ -37,3 +37,17 @@ Readers: `agy` on gemini-4-neon-low (A) and `opencode` on subq-savant-1.4-free (
 
 The owner chose no further reader. The Advisor read the head after those fixes, confirmed them and the refutations, and
 found no new defect in the checker. It asked for this record.
+
+## A minimum version in place of one release (2026-12-25)
+
+Scope: `require_typos` of the checker and the lock of its job. The version line must read `typos-cli X.Y.Z` in ASCII digits and state
+1.44.0 or later; the self-test, which the job runs before the check on the same install, calibrates the release. The lock moves to
+1.53.0 with the eight hashes of PyPI. The checker has the same bytes in every repository that holds it. Tier T3.
+
+| Finding | Reader | Disposition |
+|---|---|---|
+| The parser took any program name and digits outside ASCII | A (gemini-4-neon-high) | Fixed; a prerelease tag exits 2 on purpose |
+| The check tests the version and leaves the self-test to its caller | O (deepseek-v4.1-flash, high) | Boundary: the job runs `--self-test` in the step before |
+| gororoba-open runs the checker of a pinned gororoba-math commit | A, O | Boundary: that pin moves after this change is in gororoba-math |
+
+Both readers reran the self-test under 1.53.0 (27 of 27) and compared the hashes with PyPI. The Advisor read last and confirmed the rows.
