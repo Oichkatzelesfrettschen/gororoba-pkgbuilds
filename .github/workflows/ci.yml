@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '47 8 * * *'
   workflow_dispatch:
+    inputs:
+      base:
+        description: "Commit to compare with, for a main that has no green run on record"
+        type: string
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -46,12 +51,15 @@ jobs:
         id: changed
         env:
           GH_TOKEN: ${{ github.token }}
+          INPUT_BASE: ${{ inputs.base }}
           TRUSTED: ${{ steps.trusted.outputs.dir }}
         run: |
           # On main the base is the last commit whose build was green, so a failed recipe builds again each night.
-          if [ "$GITHUB_REF" = refs/heads/main ]; then
+          if [ -n "$INPUT_BASE" ]; then
+            base=$INPUT_BASE
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
             base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
-            [ -n "$base" ] || { echo "::error::ci.yml has no green run on main to build from"; exit 1; }
+            [ -n "$base" ] || { echo "::error::ci.yml has no green run on main to build from; dispatch it with -f base=COMMIT"; exit 1; }
           else
             base=origin/main
           fi
