@@ -55,10 +55,13 @@ jobs:
           TRUSTED: ${{ steps.trusted.outputs.dir }}
         run: |
           # On main the base is the last commit whose build was green, so a failed recipe builds again each night.
-          if [ -n "$INPUT_BASE" ]; then
-            base=$INPUT_BASE
-          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+          # The base input serves only a main without a green run, since a later base would skip recipes and end green.
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
             base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+            if [ -n "$INPUT_BASE" ]; then
+              [ -z "$base" ] || { echo "::error::main has a green run at $base; dispatch without a base"; exit 1; }
+              base=$INPUT_BASE
+            fi
             [ -n "$base" ] || { echo "::error::ci.yml has no green run on main to build from; dispatch it with -f base=COMMIT"; exit 1; }
           else
             base=origin/main
