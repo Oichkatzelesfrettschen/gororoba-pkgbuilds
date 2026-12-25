@@ -12,7 +12,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pr-${{ github.ref }}
+  # A second push to main leaves the first run alone: each run checks the recipes of its own push.
+  group: pr-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 jobs:
   scrub-check:
