@@ -116,12 +116,16 @@ def diff_path(text: str, prefix: str) -> str:
     return (str(ast.literal_eval(path)) if path.startswith('"') else path).removeprefix(prefix)
 
 
-def changed_lines(root: Path, base: str, head: str) -> tuple[list[Line], list[Line]]:
-    """The added and removed lines of base...head, read by the line counts each hunk header states."""
+def changed_lines(root: Path, base: str, head: str, emoji: bool = False) -> tuple[list[Line], list[Line]]:
+    """The added and removed lines of base...head, read by the line counts each hunk header states.
+
+    For the emoji pass a renamed file is read whole on both sides, so an emoji that leaves a listed file by a rename is
+    new text, and ASCII lines are left out.
+    """
     diff = run(
         ["git", "-c", "core.quotepath=off", "diff", "--unified=0", "--inter-hunk-context=0", "--no-color",
          "--no-ext-diff", "--no-textconv",
-         "--find-renames", "--src-prefix=a/", "--dst-prefix=b/", f"{base}...{head}", "--"],
+         "--no-renames" if emoji else "--find-renames", "--src-prefix=a/", "--dst-prefix=b/", f"{base}...{head}", "--"],
         root,
     )  # fmt: skip
     added: list[Line] = []
@@ -130,10 +134,12 @@ def changed_lines(root: Path, base: str, head: str) -> tuple[list[Line], list[Li
     old_left = new_left = old_at = new_at = 0
     for text in diff.split("\n"):
         if old_left and text.startswith("-"):
-            removed.append(Line(old, old, old_at, text[1:]))
+            if not (emoji and text.isascii()):
+                removed.append(Line(old, old, old_at, text[1:]))
             old_left, old_at = old_left - 1, old_at + 1
         elif new_left and text.startswith("+"):
-            added.append(Line(new, old, new_at, text[1:]))
+            if not (emoji and text.isascii()):
+                added.append(Line(new, old, new_at, text[1:]))
             new_left, new_at = new_left - 1, new_at + 1
         elif text.startswith("--- "):
             old = diff_path(text, "a/")
@@ -255,7 +261,7 @@ def new_emoji(root: Path, base: str, head: str) -> list[tuple[Line, str]]:
     globs = read_allow_list(root)[2]
     added, removed = (
         [line for line in side if not any(fnmatchcase(line.path, glob) for glob in globs)]
-        for side in changed_lines(root, base, head)
+        for side in changed_lines(root, base, head, emoji=True)
     )
     carried = Counter(mark for line in removed for mark in EMOJI.findall(line.text))
     new: list[tuple[Line, str]] = []
@@ -331,6 +337,8 @@ def self_test() -> int:
         ("another emoji for a removed one", {"e.md": "Done \U0001f389.\nA plain line.\n"}, ["U+1F389"]),
         ("a moved emoji", {"e.md": "A plain line.\n", "f.md": "Done \U0001f600.\n"}, []),
         ("a file with an emoji renamed", {"e.md": None, "g.md": start["e.md"] + "One more.\n"}, []),
+        ("a listed file renamed into prose", {"raw/k.txt": None, "k.md": start["raw/k.txt"]}, ["U+26A1"]),
+        ("a file with an emoji renamed into a listed path", {"e.md": None, "raw/e.txt": start["e.md"]}, []),
         ("an emoji in a listed file", {"raw/server.txt": "Ready \U0001f680\n"}, []),
         ("an emoji where the spelling pass skips", {"quoted/r.md": "\U0001f680\n"}, ["U+1F680"]),
     ]
