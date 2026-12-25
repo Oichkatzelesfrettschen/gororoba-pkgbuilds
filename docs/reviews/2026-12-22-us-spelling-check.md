@@ -55,9 +55,9 @@ Both readers reran the self-test under 1.53.0 (27 of 27) and compared the hashes
 ## An emoji pass (2026-12-25)
 
 Scope: `new_emoji` of the checker and the `emoji GLOB` lines of its allow list. A change fails when it adds more of an emoji than it
-removes, in any file git diffs as text. The checker (sha256 `b027371c...5e59`) has the bytes that gororoba-math merged in its pull
-request 449, after two readers, the Advisor and a hosted round on the emoji pass.
+removes, in any file git diffs as text. The checker (sha256 `305cfa2b...0d4d`) has the bytes that gororoba-math merged in its pull
+request 451, after two readers, the Advisor and three hosted rounds on the emoji pass.
 
-Checks here: the self-test passes 43 of 43. Replayed over the 44 first-parent commits of `main`, the checker flags two, both imports:
+Checks here: the self-test passes 45 of 45. Replayed over the 44 first-parent commits of `main`, the checker flags two, both imports:
 one patch, which the allow list now passes, and the import of two theme packages, whose `README.md` and `PROJECT-COMPLETE.md` keep
 their emoji as carried text.
