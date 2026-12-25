@@ -30,7 +30,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import NamedTuple
 
-TYPOS_VERSION = "1.44.0"
+TYPOS_MINIMUM = (1, 44, 0)
 ALLOW_LIST = "ci/us_spelling_allow.txt"
 MARKDOWN = (".md",)
 PROSE = (*MARKDOWN, ".tex", ".rst")
@@ -231,9 +231,12 @@ def findings(root: Path, base: str, head: str) -> list[Hit]:
 
 
 def require_typos(root: Path) -> None:
-    version = run(["typos", "--version"], root).strip().rpartition(" ")[2]
-    if version != TYPOS_VERSION:
-        raise CheckError(f"typos {version} is on PATH; the verdict is bound to typos {TYPOS_VERSION} (pip: typos)")
+    """A release changes the dictionaries, so --self-test calibrates the installed version before a verdict counts."""
+    stated = run(["typos", "--version"], root).strip()
+    match = re.fullmatch(r"typos-cli ([0-9]+)\.([0-9]+)\.([0-9]+)", stated)
+    if match is None or tuple(map(int, match.groups())) < TYPOS_MINIMUM:
+        minimum = ".".join(map(str, TYPOS_MINIMUM))
+        raise CheckError(f"typos on PATH states {stated!r}; the check needs typos {minimum} or later (pip: typos)")
 
 
 def self_test() -> int:
