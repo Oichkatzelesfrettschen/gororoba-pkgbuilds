@@ -1,0 +1,31 @@
+pkgbase = gororoba-python-stack
+	pkgdesc = Shared Python environment of the gororoba workspace, one hash-locked set with version caps overridden
+	pkgver = 2026.12.26
+	pkgrel = 1
+	url = https://github.com/Oichkatzelesfrettschen/gororoba-pkgbuilds
+	arch = x86_64
+	license = LicenseRef-various
+	makedepends = gcc
+	makedepends = patch
+	depends = python>=3.14
+	depends = python<3.15
+	depends = gcc-libs
+	depends = glibc
+	options = !strip
+	options = !debug
+	source = requirements.in
+	source = overrides.txt
+	source = requirements.lock
+	source = pip-bootstrap.lock
+	source = sympy-1.14.0-mpmath-1.4.patch
+	source = test_python_stack.py
+	source = gororoba-python
+	sha256sums = 9da5c698aa3630bc5bb02891cf96e58943920a21569b6e484bcf301d6af596e5
+	sha256sums = dfb5f0ec4e78fbfd31b2cb33d371e88170b22bfd5d4e7ae2eb58967343a2919b
+	sha256sums = f5c25ee231b8272c52f16a7d3b5feb00e00f9f4aefd97b78a7451b138a9ab902
+	sha256sums = 67797860e1c120fc190ccaa1067c9e01365ed67beabd2097946a7f69ef7901a7
+	sha256sums = 671d911dae6af6b93c20d11a08dc764e014350e31ac2b3482d2c82ab64cc1225
+	sha256sums = be7adf45de3a1ff43ab3732da333a2da2828f012a3be589b4a6210de54dbf388
+	sha256sums = b7c0d4ddecb2f253bb88b1d2402d886209eb9e6d83efa2ff7448b4e1e4676195
+
+pkgname = gororoba-python-stack

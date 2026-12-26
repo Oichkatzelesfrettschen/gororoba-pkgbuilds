@@ -1,0 +1,5 @@
+#!/bin/sh
+# The one Python environment of the gororoba workspace. Several wheels need a larger static TLS block than the default.
+GLIBC_TUNABLES=${GLIBC_TUNABLES:-glibc.rtld.optional_static_tls=4096}
+export GLIBC_TUNABLES
+exec /opt/gororoba-python-stack/bin/python "$@"

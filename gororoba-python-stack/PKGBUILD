@@ -1,0 +1,64 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+# One Python 3.14 environment for every repository of the workspace. Some
+# distributions cap Qiskit, pydantic or numpy below the versions locked here;
+# overrides.txt replaces those caps, so pip check reports conflicts by design
+# and test_python_stack.py decides which libraries work.
+pkgname=gororoba-python-stack
+pkgver=2026.12.26
+pkgrel=1
+pkgdesc="Shared Python environment of the gororoba workspace, one hash-locked set with version caps overridden"
+arch=('x86_64')
+url="https://github.com/Oichkatzelesfrettschen/gororoba-pkgbuilds"
+license=('LicenseRef-various')
+depends=('python>=3.14' 'python<3.15' gcc-libs glibc)
+makedepends=(gcc patch)
+options=(!strip !debug)
+_prefix=/opt/$pkgname
+source=(
+	requirements.in
+	overrides.txt
+	requirements.lock
+	pip-bootstrap.lock
+	sympy-1.14.0-mpmath-1.4.patch
+	test_python_stack.py
+	gororoba-python
+)
+sha256sums=('9da5c698aa3630bc5bb02891cf96e58943920a21569b6e484bcf301d6af596e5'
+            'dfb5f0ec4e78fbfd31b2cb33d371e88170b22bfd5d4e7ae2eb58967343a2919b'
+            'f5c25ee231b8272c52f16a7d3b5feb00e00f9f4aefd97b78a7451b138a9ab902'
+            '67797860e1c120fc190ccaa1067c9e01365ed67beabd2097946a7f69ef7901a7'
+            '671d911dae6af6b93c20d11a08dc764e014350e31ac2b3482d2c82ab64cc1225'
+            'be7adf45de3a1ff43ab3732da333a2da2828f012a3be589b4a6210de54dbf388'
+            'b7c0d4ddecb2f253bb88b1d2402d886209eb9e6d83efa2ff7448b4e1e4676195')
+
+build() {
+	/usr/bin/python3 -m venv --clear "$srcdir/stack"
+	# The pip that installs the lock is itself bound to its published wheel hash.
+	"$srcdir/stack/bin/python" -m pip install -q --no-cache-dir --require-hashes --no-deps --only-binary :all: \
+		-r "$srcdir/pip-bootstrap.lock"
+	# Several distributions declare an upper Python bound below 3.14; the check decides whether they run.
+	"$srcdir/stack/bin/python" -m pip install -q --no-cache-dir --require-hashes --no-deps --ignore-requires-python \
+		-r "$srcdir/requirements.lock"
+	# sympy 1.14.0 reads mpmath names that mpmath 1.4 moved.
+	patch -s -N -p1 -d "$srcdir/stack/lib/python3.14/site-packages" <"$srcdir/sympy-1.14.0-mpmath-1.4.patch"
+}
+
+check() {
+	cd "$srcdir"
+	GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 MPLBACKEND=Agg \
+		"$srcdir/stack/bin/python" -P -m pytest -q -p no:cacheprovider test_python_stack.py
+}
+
+package() {
+	install -d "$pkgdir$_prefix"
+	cp -a "$srcdir/stack/." "$pkgdir$_prefix/"
+	# Entry-point shebangs and activate scripts carry the build path.
+	grep -rlI --null "$srcdir/stack" "$pkgdir$_prefix/bin" "$pkgdir$_prefix/pyvenv.cfg" |
+		xargs -0 -r sed -i "s|$srcdir/stack|$_prefix|g"
+	find "$pkgdir$_prefix" -name __pycache__ -prune -exec rm -r {} +
+	"$pkgdir$_prefix/bin/python" -m compileall -q -j0 -d "$_prefix/lib" "$pkgdir$_prefix/lib" >/dev/null || true
+	install -Dm644 requirements.in overrides.txt requirements.lock pip-bootstrap.lock test_python_stack.py \
+		-t "$pkgdir/usr/share/$pkgname/"
+	install -Dm755 gororoba-python "$pkgdir/usr/bin/gororoba-python"
+}
