@@ -113,8 +113,12 @@ open-webui>=0.13
 openquantum-mcp
 pennylane-qiskit>=0.45
 pennylane-quantuminspire
-qiskit-debugger>=0.1.2
-qiskit-dynamics>=0.6
 qiskit-quantuminspire>=0.18
 quantum-pipeline>=2.5.1
 quantuminspire>=4
+qiskit-gym
+diffrax
+antlr4-python3-runtime
+backoff
+ply
+sparse

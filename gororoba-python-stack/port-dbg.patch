@@ -1,0 +1,45 @@
+diff --git a/pyproject.toml b/pyproject.toml
+index 9f14480..4db91a5 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -19,7 +19,7 @@ readme = "README.md"
+ license = { file = "LICENSE"}
+ requires-python = ">=3.6"
+ dependencies = [
+-	"qiskit==0.43.2"
++	"qiskit>=1.0", "qiskit-aer"
+ ]
+ classifiers = [
+ 	"License :: OSI Approved :: MIT License",
+diff --git a/qiskit_debugger/qiskit_debugger.py b/qiskit_debugger/qiskit_debugger.py
+index 1afd95d..4b9191c 100644
+--- a/qiskit_debugger/qiskit_debugger.py
++++ b/qiskit_debugger/qiskit_debugger.py
+@@ -1,19 +1,23 @@
+-from qiskit import Aer, execute, transpile
+-from qiskit import QuantumCircuit
++from qiskit import QuantumCircuit, transpile
++from qiskit_aer import Aer
+ from qiskit.visualization import plot_histogram
+ 
+ from pprint import pprint
+ 
+ hw_backend = None
+ 
++def _execute(circ, backend, shots):
++    """Transpile and run, as qiskit.execute did before Qiskit 1.0."""
++    return backend.run(transpile(circ, backend), shots=shots)
++
+ def run_circuit(circ, simulator='qasm_simulator', use_hardware=False):
+     if not use_hardware:
+         backend = Aer.get_backend(simulator)
+-        job = execute(circ, backend, shots=1000)
++        job = _execute(circ, backend, 1000)
+         result = job.result()
+     
+     if use_hardware:
+-        hw_job1 = execute(circ, hw_backend, shots=1000)
++        hw_job1 = _execute(circ, hw_backend, 1000)
+         result = hw_job1.result()
+ 
+     return result
