@@ -1,7 +1,7 @@
 # Review: allowlist python-cytoolz for the quimb closure
 
 Pull request 39, branch `allowlist-cytoolz`. Local reviewer chosen by the owner: codex (gpt-daybreak-blue, high effort,
-read-only) on head `41148b5`. The Advisor reviews last; the hosted Codex round follows.
+read-only) on head `8ca8e82`. The Advisor reviews last; the hosted Codex round follows.
 
 ## Claims and verdicts
 
@@ -32,7 +32,7 @@ defect.
 ## Outside this change
 
 `python-cytoolz/PKGBUILD:6` reads "pkgrel 3 replaces the distribution build 1.1.0-2.1" above `pkgrel=1` at version
-1.2.0. Commit `1d1253c` on pull request 38's branch corrects it; that pull request builds python-cytoolz in its
+1.2.0. Commit `84fb50b` on pull request 38's branch corrects it; that pull request builds python-cytoolz in its
 closure, and the commit is pushed once this change is on main.
 
 ## Advisor (last)
@@ -40,15 +40,15 @@ closure, and the commit is pushed once this change is on main.
 | Id | Finding | Disposition |
 |---|---|---|
 | A1 | Claim 3 rested on two re-implementations of the planner; run `scripts/build-plan.sh` itself with a control | Fixed: both runs above, in the body's validation |
-| A2 | The record named a correction to pull request 38 that did not exist | Fixed: commit `1d1253c` on its branch |
+| A2 | The record named a correction to pull request 38 that did not exist | Fixed: commit `84fb50b` on its branch |
 | A3 | The note and the body asserted when Arch extra gained the dependency and when the databases synced | Fixed: each states the date of the read and cites D-029 as precedent |
-| A4 | The body cited checks of `41148b5`, not the final head | Fixed: the body cites the checks of the final head |
+| A4 | The body cited checks of `8ca8e82`, not the final head | Fixed: the body cites the checks of the final head |
 
 ## Landing
 
-The hosted Codex round on `8561926` reported no findings. The first merge attempt was refused: pull request 35 had
+The hosted Codex round on `33ba3dc` reported no findings. The first merge attempt was refused: pull request 35 had
 landed on main a moment earlier and added python-dicom2nifti on the line after python-cotengra, so the branch
 conflicted. The cleanup that followed the attempt ran without reading the merge state, deleted the branch and closed the
-pull request; the branch was restored at `8561926` and the pull request reopened. Main was merged into the branch with
-both lines kept in order (`89498f3`); the diff against main is unchanged, and the planner run on the merged allowlist
+pull request; the branch was restored at `33ba3dc` and the pull request reopened. Main was merged into the branch with
+both lines kept in order (`0e1a3cf`); the diff against main is unchanged, and the planner run on the merged allowlist
 still plans the ten builds with exit 0. A second hosted round covers the merged head.

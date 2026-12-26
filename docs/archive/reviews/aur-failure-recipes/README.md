@@ -7,13 +7,13 @@ the hosted Codex round follows. CI is the build and test evidence, since the wor
 
 | Id | Source | Finding | Fix |
 |---|---|---|---|
-| B1 | Reading of pytest's `--deselect` (a prefix match on the node id, relative to the rootdir `src/cotengra`) | `d0a5ffa` had changed the deselect to `$_name/tests/test_tree.py::test_plot_alt`, which matches no node id; no build ran on that head | Reverted to `tests/test_tree.py::test_plot_alt` (`20cd3e5`); run 47256826634 reads 1 deselected |
+| B1 | Reading of pytest's `--deselect` (a prefix match on the node id, relative to the rootdir `src/cotengra`) | `91597cf` had changed the deselect to `$_name/tests/test_tree.py::test_plot_alt`, which matches no node id; no build ran on that head | Reverted to `tests/test_tree.py::test_plot_alt` (`4a3ca4f`); run 47256826634 reads 1 deselected |
 | B2 | CI run 47247768295 | The plan was refused: `closure member not allowlisted: python-cytoolz`, through python-quimb's depends | Pull request 39 allowlisted python-cytoolz on the precedent of D-029; run 47256826634 built it fourth of ten |
-| B3 | Codex local review of pull request 39 | `python-cytoolz/PKGBUILD:6` named "pkgrel 3" above `pkgrel=1` at version 1.2.0 | The comment names version 1.2.0 (`1d1253c`) |
-| B4 | CI run 47254404671 | python-numdifftools `check()` stopped at `src/numdifftools/tests/pytest.ini:6: unexpected line: ']'`; the file writes markers as a bracketed list | `pytest -c pyproject.toml` (`48a2fb2`); run 47256826634: 154 passed, 5 skipped. A source copy in a venv with pytest 9.2.0 reproduced the error (exit 4) and collected 156 tests with `-c pyproject.toml` |
-| B5 | Merge with main | Pull request 35 landed first and conflicted on one `PROVENANCE.tsv` row | Main merged in (`8da3563`), both rows kept in order |
+| B3 | Codex local review of pull request 39 | `python-cytoolz/PKGBUILD:6` named "pkgrel 3" above `pkgrel=1` at version 1.2.0 | The comment names version 1.2.0 (`84fb50b`) |
+| B4 | CI run 47254404671 | python-numdifftools `check()` stopped at `src/numdifftools/tests/pytest.ini:6: unexpected line: ']'`; the file writes markers as a bracketed list | `pytest -c pyproject.toml` (`2cb752f`); run 47256826634: 154 passed, 5 skipped. A source copy in a venv with pytest 9.2.0 reproduced the error (exit 4) and collected 156 tests with `-c pyproject.toml` |
+| B5 | Merge with main | Pull request 35 landed first and conflicted on one `PROVENANCE.tsv` row | Main merged in (`09c52ba`), both rows kept in order |
 
-## Measured test results, run 47256826634 on `48a2fb2`
+## Measured test results, run 47256826634 on `2cb752f`
 
 All ten recipes built, in the planner's order. python-autoray 3290 passed, 1675 skipped, 49 deselected by its recipe's
 `-k 'not cupy]'`; python-cmsis-pack-manager 11 passed; python-xdoctest 405 passed; python-cotengra 1932 passed, 1
@@ -42,10 +42,10 @@ upstream is the owner's decision and is not filed.
 | A2 | B2 claimed D-029 as authority, the table title claimed CI as the source of every row, B1 named no form, and B4 rested on an exit-2 collection | Fixed: the source column, D-029 as precedent, both deselect forms, and the CI result as B4's decisive evidence |
 | A3 | The body called upstream's CI invocation a fact on two grep hits, and named no removal condition | Fixed: the step and its line are read, and the removal condition and the unfiled upstream report are stated |
 
-## Hosted Codex round on `0d09141`
+## Hosted Codex round on `561a7f0`
 
 | Id | Finding | Disposition |
 |---|---|---|
-| C1 | python-algopy declares `license=('custom')`, not an SPDX identifier | Fixed in `5a7805b`: `BSD-3-Clause`. `README.rst:131-138` states the license as the opensource.org BSD template of 2009-01-24 (three clauses); GitHub detects no license file, PyPI reads "BSD", and the sdist ships no license file, so the package installs `README.rst` as its license statement |
-| C2 | python-quimb optdepends name `pyton-plotly` | Fixed in `66086ca`: `python-plotly` (extra). The class scan over the nine recipes found python-cotengrust and python-kahypar in python-cotengra's optdepends, absent from the sync repositories and the AUR (RPC search, 2026-12-04); both move into a comment, the form python-quimb already used |
-| C3 | The python-lineprofiler nvchecker file tracks PyPI while the recipe downloads the GitHub archive of tag `v$pkgver` | Fixed in `db320d9`: GitHub tags (`use_max_tag`, prefix `v`). The scan of all nine nvchecker files against their `source=()` found no other mismatch; the other recipes all declare SPDX identifiers |
+| C1 | python-algopy declares `license=('custom')`, not an SPDX identifier | Fixed in `4e49a3e`: `BSD-3-Clause`. `README.rst:131-138` states the license as the opensource.org BSD template of 2009-01-24 (three clauses); GitHub detects no license file, PyPI reads "BSD", and the sdist ships no license file, so the package installs `README.rst` as its license statement |
+| C2 | python-quimb optdepends name `pyton-plotly` | Fixed in `fbf39c3`: `python-plotly` (extra). The class scan over the nine recipes found python-cotengrust and python-kahypar in python-cotengra's optdepends, absent from the sync repositories and the AUR (RPC search, 2026-12-04); both move into a comment, the form python-quimb already used |
+| C3 | The python-lineprofiler nvchecker file tracks PyPI while the recipe downloads the GitHub archive of tag `v$pkgver` | Fixed in `a44fe99`: GitHub tags (`use_max_tag`, prefix `v`). The scan of all nine nvchecker files against their `source=()` found no other mismatch; the other recipes all declare SPDX identifiers |

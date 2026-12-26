@@ -1,6 +1,6 @@
 # Review record: agents land pull requests with a merge commit
 
-Pull request 36 in gororoba-pkgbuilds. The Advisor's first call read head `4216518e3`; its closing call read `cc91cd0b6`.
+Pull request 36 in gororoba-pkgbuilds. The Advisor's first call read head `ae0f55fe4`; its closing call read `054b53336`.
 
 ## Change
 
@@ -25,7 +25,7 @@ In the commands below, `OWNER` stands for the repository owner.
 
 ## Verdict
 
-- Advisor, closing call on `cc91cd0b6`: the `.coderabbit.yaml` copy and the evidence above hold, and CI is green on
+- Advisor, closing call on `054b53336`: the `.coderabbit.yaml` copy and the evidence above hold, and CI is green on
   that head.
 - Residual risk: CodeRabbit posted one automatic comment on this pull request before the configuration commit. The
   pull requests that added the same file in their first commit received none, which suggests CodeRabbit reads the
