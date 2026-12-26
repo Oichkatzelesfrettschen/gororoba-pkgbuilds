@@ -1,10 +1,10 @@
 # Review record: astronomy Python stack (PR 40 and PR 41, 2026-12-11)
 
 Recipes python-pyvo 1.10.0, python-astroquery 0.4.12, python-astropy-healpix 2.0.1 and python-photutils 3.1.1
-(PR 41), and ci/build-allowlist.txt (PR 40): the four rows of these recipes and, since b74baf3, eleven rows for
+(PR 41), and ci/build-allowlist.txt (PR 40): the four rows of these recipes and, since fe3fd07, eleven rows for
 the closures of python-reproject and python-spiceypy, whose recipes arrive in a later pull request. Review tier
 T3 by path (a file under ci/). First pass: codex (gpt-6.2-sol, high) and agy gemini-4-neon-high as adversarial
-reviewer, one brief, both at 3db6215. Second pass, readers the owner named, one brief at 789de34: agy
+reviewer, one brief, both at 43091fa. Second pass, readers the owner named, one brief at 4adcda8: agy
 gemini-4-carbon-low, grok and opencode muse-ember-1.1-free; the fourth, opencode glm-5.4, did not run. Advisor
 last. The hosted Codex round follows this record.
 
@@ -12,14 +12,14 @@ last. The hosted Codex round follows this record.
 
 | Finding | Reviewer | Disposition |
 |---|---|---|
-| python-astropy-healpix compiles cextern/numpy/ieee754.h into _core and installs no NumPy notice, which that header's binary-redistribution clause requires | codex 1, Neon 3 | Fixed (4355a90): package() writes the header's notice to LICENSE.numpy and stops when either of two clauses is absent; the sed was run on the 2.0.1 sdist (30 lines, both clauses present) |
-| No recipe imports its wheel, so extension loading, the NumPy 2 ABI and the setuptools_scm version stamp go untested | codex 3, Neon 1 | Fixed (4355a90): each check() installs the wheel into a scratch root, imports it from there with HOME in the build tree, compares the distribution version with pkgver and runs one offline call: healpy.ang2pix and nside2npix in the compiled HEALPix core, circular_overlap_grid in photutils (area of the unit circle to 1e-9), class lookups in pyvo and astroquery |
-| python-astropy-healpix declares setuptools and extension-helpers without the bounds of its [build-system] table | codex 4 | Fixed (4355a90), and extended: read from the four sdists, the makedepends carry setuptools>=77.0.1 and extension-helpers>=1.3,<2 (HEALPix); cython>=3.1.2,<4, extension-helpers>=1.4,<2, setuptools>=77.0.1 and setuptools-scm>=8.2 (photutils); setuptools>=70.1 (astroquery). pyvo's table has no bounds |
+| python-astropy-healpix compiles cextern/numpy/ieee754.h into _core and installs no NumPy notice, which that header's binary-redistribution clause requires | codex 1, Neon 3 | Fixed (a9a16e9): package() writes the header's notice to LICENSE.numpy and stops when either of two clauses is absent; the sed was run on the 2.0.1 sdist (30 lines, both clauses present) |
+| No recipe imports its wheel, so extension loading, the NumPy 2 ABI and the setuptools_scm version stamp go untested | codex 3, Neon 1 | Fixed (a9a16e9): each check() installs the wheel into a scratch root, imports it from there with HOME in the build tree, compares the distribution version with pkgver and runs one offline call: healpy.ang2pix and nside2npix in the compiled HEALPix core, circular_overlap_grid in photutils (area of the unit circle to 1e-9), class lookups in pyvo and astroquery |
+| python-astropy-healpix declares setuptools and extension-helpers without the bounds of its [build-system] table | codex 4 | Fixed (a9a16e9), and extended: read from the four sdists, the makedepends carry setuptools>=77.0.1 and extension-helpers>=1.3,<2 (HEALPix); cython>=3.1.2,<4, extension-helpers>=1.4,<2, setuptools>=77.0.1 and setuptools-scm>=8.2 (photutils); setuptools>=70.1 (astroquery). pyvo's table has no bounds |
 | The shared CI container can hide a missing makedepends entry of the three recipes built after the first | Neon 2 | Refuted for these four: each [build-system] table was read from the sha256-verified sdist and every requirement is in makedepends or, for numpy and scipy, in depends, which makepkg installs before build() |
 | The brief said makedepends holds the NumPy headers; the recipes hold python-numpy in depends | Neon 2 | Refuted as a recipe defect: the statement in the brief was wrong, the recipes are as intended |
 | License files of the other three sdists not inventoried | codex, Neon 3 | Fixed for astroquery (this change): astroquery/utils/schema.py ships under the MIT notice of licenses/SCHEMA.rst, now installed as LICENSE.schema. pyvo installs its own license and the Astropy license it carries; photutils carries LICENSE.rst alone |
 | license=() names BSD-3-Clause while astroquery ships one MIT file | found while fixing the row above | Boundary: the recipes follow upstream's declared license expression and install every notice, as the nibabel recipe does |
-| A single pull request against main would report four skipped:not_allowlisted lines and build nothing before the merge | codex 2, Neon | Boundary, by design of the stacked pair: PR 40 lands the allowlist rows, PR 41 then targets main; its CI built all four at 3db6215 and at 4355a90 against the allowlist of its base branch |
+| A single pull request against main would report four skipped:not_allowlisted lines and build nothing before the merge | codex 2, Neon | Boundary, by design of the stacked pair: PR 40 lands the allowlist rows, PR 41 then targets main; its CI built all four at 43091fa and at a9a16e9 against the allowlist of its base branch |
 | Retargeting PR 41 does not rerun CI, since the workflow listens to the default pull_request activities | codex 2, Neon 4 | Fixed in the landing order: main is merged into the branch after PR 40 lands, and that push reruns CI against main |
 | -Wdiscarded-qualifiers in astrometry.net bl.c and in two Cython-generated photutils sources | codex 3 | Boundary: upstream and generated sources; the recipes patch no source |
 | depends names python without the upstream floors (3.10 and 3.12) | codex | Boundary: every python-* recipe here names python bare and the build container's interpreter is 3.14 |
@@ -38,11 +38,11 @@ and nvchecker rows, the scrub check, and the build order with pyvo before astroq
 
 | Finding | Reader | Disposition |
 |---|---|---|
-| check() runs python -c without -P, so the build directory precedes the scratch root on sys.path; pkgver is interpolated into the Python source; the import-path test accepts a sibling directory named check-root-old | Carbon 1, muse claim 1 | Fixed (803cc77): python -P reads a quoted heredoc, pkgver arrives as PKGVER in the environment, and CHECK_ROOT ends in a separator. PYTHONPATH was already assigned, never appended |
-| The offline calls prove little: pyvo and astroquery test that two classes are callable, and HEALPix accepts any pixel in range | Carbon 2, muse 4, grok 4 | Fixed (803cc77): pyvo reads a three-row VOTable through DALResults and compares the column; astroquery parses a sexagesimal position to degrees within 1e-5; HEALPix requires pixel 183 (ring 10) for (0.5, 0.5) at nside 16, its centre within the pixel size, and 3072 pixels; photutils keeps the unit-circle area to 1e-9 |
+| check() runs python -c without -P, so the build directory precedes the scratch root on sys.path; pkgver is interpolated into the Python source; the import-path test accepts a sibling directory named check-root-old | Carbon 1, muse claim 1 | Fixed (4eb04db): python -P reads a quoted heredoc, pkgver arrives as PKGVER in the environment, and CHECK_ROOT ends in a separator. PYTHONPATH was already assigned, never appended |
+| The offline calls prove little: pyvo and astroquery test that two classes are callable, and HEALPix accepts any pixel in range | Carbon 2, muse 4, grok 4 | Fixed (4eb04db): pyvo reads a three-row VOTable through DALResults and compares the column; astroquery parses a sexagesimal position to degrees within 1e-5; HEALPix requires pixel 183 (ring 10) for (0.5, 0.5) at nside 16, its centre within the pixel size, and 3072 pixels; photutils keeps the unit-circle area to 1e-9 |
 | check() sets no pipefail | Carbon 2 | Refuted: check() holds no pipeline, and makepkg runs it under errexit |
-| _header_notice passes when a reflowed header moves the comment closer: it can ship C source in the license directory or drop a line that shares the closer | Carbon 3 and 7, muse 3 | Fixed (ad3b518): the two sources are installed whole as LICENSE.numpy.ieee754.h and LICENSE.bsd.qsort_reentrant.c after two fixed-string checks, the holder and the binary-redistribution clause. Run on the 2.0.1 sdist: both pass; a source of another holder and a header without the clause each exit 1 |
-| license=() of python-astroquery names BSD-3-Clause while utils/schema.py ships under MIT | muse 2, grok 5 | Fixed (ad3b518): license=('BSD-3-Clause' 'MIT'), as reactos-wine-re-tools declares two |
+| _header_notice passes when a reflowed header moves the comment closer: it can ship C source in the license directory or drop a line that shares the closer | Carbon 3 and 7, muse 3 | Fixed (279a5e1): the two sources are installed whole as LICENSE.numpy.ieee754.h and LICENSE.bsd.qsort_reentrant.c after two fixed-string checks, the holder and the binary-redistribution clause. Run on the 2.0.1 sdist: both pass; a source of another holder and a header without the clause each exit 1 |
+| license=() of python-astroquery names BSD-3-Clause while utils/schema.py ships under MIT | muse 2, grok 5 | Fixed (279a5e1): license=('BSD-3-Clause' 'MIT'), as reactos-wine-re-tools declares two |
 | numpy and scipy stand in depends and are absent from makedepends | Carbon 4 | Refuted, as in the first pass: makepkg installs depends before build(), python-pyscf holds them the same way, and grok and muse checked each bound against the sdist tables |
 | The upper bounds on cython and extension-helpers can stop a build once extra passes them | Carbon 7 | Boundary: the bounds are the sdists' own, and the stop is their purpose; the readiness gate holds the bump until upstream lifts them |
 | This record lags the tree: four allowlist rows where the branch holds fifteen, no row for LICENSE.qsort or LICENSE.vao, a closure called held out, CI cited three commits back | Carbon 5, grok 3 and claim 6, muse claim 6 | Fixed: this revision |
@@ -70,8 +70,8 @@ allowlist, PROVENANCE and nvchecker rows and the installed notices sound.
 
 ## Validation
 
-Hosted CI, six jobs pass at each head: 4355a90 (run 48701106045), ad3b518 (run 48705572215) and 56bc390 (run
-48706926517). At ad3b518 and at 56bc390 the build
+Hosted CI, six jobs pass at each head: a9a16e9 (run 48701106045), 279a5e1 (run 48705572215) and d564fd8 (run
+48706926517). At 279a5e1 and at d564fd8 the build
 job prints "Starting check()" for each recipe, each import path lies under the scratch root with the recipe's
 version, and four lines read "recipe NAME built". The linkage measurement above is the one build outside hosted
 CI.
