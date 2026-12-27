@@ -116,3 +116,23 @@
          if nqubits < need:
              raise ValueError(
                  'cannot represent %s with %s bits' % (number, nqubits))
+--- a/sympy/core/expr.py
++++ b/sympy/core/expr.py
+@@ -18,7 +18,7 @@
+ from sympy.utilities.exceptions import sympy_deprecation_warning
+ from sympy.utilities.misc import as_int, func_name, filldedent
+ from sympy.utilities.iterables import has_variety, sift
+-from mpmath.libmp import mpf_log, prec_to_dps
++from mpmath.libmp import mpf_ln, prec_to_dps
+ from mpmath.libmp.libintmath import giant_steps
+ 
+ 
+@@ -4065,7 +4065,7 @@
+     try:
+         mag_first_dig = int(ceil(log10(xpos)))
+     except (ValueError, OverflowError):
+-        mag_first_dig = int(ceil(Float(mpf_log(xpos._mpf_, 53))/log(10)))
++        mag_first_dig = int(ceil(Float(mpf_ln(xpos._mpf_, 53))/log(10)))
+     # check that we aren't off by 1
+     if (xpos/S(10)**mag_first_dig) >= 1:
+         assert 1 <= (xpos/S(10)**mag_first_dig) < 10

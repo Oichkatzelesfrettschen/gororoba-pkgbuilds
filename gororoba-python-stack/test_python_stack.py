@@ -39,23 +39,61 @@ def test_module_imports(module: str) -> None:
     assert done.returncode == 0, done.stderr[-600:]
 
 
-def test_ported_debugger_runs_a_bell_pair_to_its_breakpoints() -> None:
-    code = (
-        "from qiskit_debugger import QCDebugger, QuantumDebugCircuit as C\n"
-        "c = C(2); c.h(0); c.bp(); c.cx(0, 1); c.bp()\n"
-        "d = QCDebugger(c); d.run_all(); assert set(d.counts_from_last_measurement) == {'00', '11'}"
-    )
+def passes(code: str) -> None:
     done = subprocess.run([sys.executable, "-P", "-c", code], check=False, capture_output=True, text=True, timeout=600)
     assert done.returncode == 0, done.stderr[-600:]
+
+
+def test_ported_debugger_runs_a_bell_pair_on_a_simulator_and_an_ibm_backend() -> None:
+    passes(
+        "import qiskit_debugger as Q\n"
+        "from qiskit_ibm_runtime.fake_provider import FakeManilaV2\n"
+        "Q.hw_backend = FakeManilaV2()\n"
+        "for hardware in (False, True):\n"
+        "    c = Q.QuantumDebugCircuit(2); c.h(0); c.bp(); c.cx(0, 1); c.bp()\n"
+        "    d = Q.QCDebugger(c, use_hardware=hardware); d.run_all()\n"
+        "    n = d.counts_from_last_measurement; assert n['00'] + n['11'] > 800, n"
+    )
 
 
 def test_ported_dynamics_solves_and_names_the_missing_pulse_backend() -> None:
-    code = (
-        "import numpy as np\nfrom qiskit_dynamics import DynamicsBackend, Solver\n"
-        "x = np.array([[0, 1], [1, 0]], complex)\n"
-        "y = Solver(static_hamiltonian=np.pi * x).solve(t_span=[0, 0.5], y0=np.array([1, 0], complex), atol=1e-9, rtol=1e-9)\n"
-        "assert abs(abs(y.y[-1][1]) - 1) < 1e-6\n"
-        "try:\n    DynamicsBackend(None)\nexcept ImportError as error:\n    assert 'Qiskit 2' in str(error)\nelse:\n    raise SystemExit('no refusal')"
+    passes(
+        "import numpy as np\nfrom qiskit import QiskitError\nfrom qiskit_dynamics import DynamicsBackend, Signal, Solver\n"
+        "from qiskit_dynamics.pulse import InstructionToSignals\n"
+        "x, z = np.array([[0, 1], [1, 0]], complex), np.diag([1, -1]).astype(complex)\n"
+        "s = Solver(static_hamiltonian=5 * np.pi * z, hamiltonian_operators=[np.pi * x], rotating_frame=5 * np.pi * z,\n"
+        "           hamiltonian_channels=['d0'], channel_carrier_freqs={'d0': 5.0}, dt=0.1)\n"
+        "y = s.solve(t_span=[0, 1], y0=np.array([1, 0], complex), signals=[Signal(1.0, 5.0)], atol=1e-9, rtol=1e-9)\n"
+        "assert abs(y.y[-1][1]) ** 2 > 0.99\n"
+        "for refused, error in ((lambda: DynamicsBackend(None), ImportError),\n"
+        "                       (lambda: InstructionToSignals(dt=0.1).get_signals(None), QiskitError)):\n"
+        "    try:\n        refused()\n    except error as e:\n        assert 'Qiskit 2' in str(e)\n"
+        "    else:\n        raise SystemExit('no refusal')"
     )
-    done = subprocess.run([sys.executable, "-P", "-c", code], check=False, capture_output=True, text=True, timeout=600)
-    assert done.returncode == 0, done.stderr[-600:]
+
+
+def test_ported_quafu_simulates_in_its_compiled_extension() -> None:
+    passes(
+        "import quafu.simulators.qfvm\nfrom quafu import QuantumCircuit, simulate\n"
+        "c = QuantumCircuit(2); c.h(0); c.cnot(0, 1); c.measure([0, 1], [0, 1])\n"
+        "assert abs(simulate(c).probabilities - [0.5, 0, 0, 0.5]).max() < 1e-9"
+    )
+
+
+def test_ported_transpiler_loads_its_router_and_keeps_the_topology_hash() -> None:
+    passes(
+        "from types import SimpleNamespace\nfrom qiskit_ibm_transpiler.qiskit_ibm_transpiler_rs import CircuitRouting\n"
+        "from qiskit_ibm_transpiler.utils import compute_topology_hash\n"
+        "edges = [[0, 1], [1, 2], [2, 3], [1, 4]]\n"
+        "found = compute_topology_hash(SimpleNamespace(env_config={'gateset': [['CX', e] for e in edges]}))\n"
+        "assert found == '7e799239f8573f120a2c5e15cda2e88f', found"
+    )
+
+
+def test_patched_sympy_reads_mpmath_without_deprecated_names() -> None:
+    passes(
+        "import warnings\nwarnings.filterwarnings('error', category=DeprecationWarning, module='sympy')\n"
+        "import sympy as s\nfrom sympy.functions.combinatorial.numbers import partition\n"
+        "assert partition(100) == 190569292 and s.Float((0, 5, -2)) == 1.25\n"
+        "assert str(s.log(2).evalf(20)) == '0.69314718055994530942' and str(s.pi.round(3)) == '3.142'"
+    )

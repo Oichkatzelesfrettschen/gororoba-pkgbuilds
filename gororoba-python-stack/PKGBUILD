@@ -8,13 +8,15 @@
 # qiskit-debugger, qiskit-dynamics, pyquafu and qiskit-ibm-transpiler.
 pkgname=gororoba-python-stack
 pkgver=2026.12.26
-pkgrel=2
+pkgrel=3
 pkgdesc="Shared Python environment of the gororoba workspace, one hash-locked set with version caps overridden"
 arch=('x86_64')
 url="https://github.com/Oichkatzelesfrettschen/gororoba-pkgbuilds"
 license=('LicenseRef-various')
-depends=('python>=3.14' 'python<3.15' gcc-libs glibc)
-makedepends=(gcc patch git cmake rust)
+depends=('python>=3.14' 'python<3.15' gcc-libs glibc sdl2 freetype2 libpng)
+optdepends=('nvidia-utils: CUDA kernels of torch and pennylane-lightning'
+            'graphviz: drawing of circuit graphs')
+makedepends=(gcc patch git cmake rust pkgconf)
 options=(!strip !debug)
 _prefix=/opt/$pkgname
 source=(
@@ -34,17 +36,17 @@ source=(
 	pyquafu-0.4.5.tar.gz::https://github.com/ScQ-Cloud/pyquafu/archive/refs/tags/v0.4.5.tar.gz
 	qiskit-ibm-transpiler-0.19.0.tar.gz::https://github.com/Qiskit/qiskit-ibm-transpiler/archive/refs/tags/0.19.0.tar.gz
 )
-sha256sums=('e5903c694e35062f7de9b52bca678d6af67394503b3f9579dfcf614359b61e62'
-            '034f75064aa42e66dfb0cc3d0878fd3d3d3a37e1e645a4c93bddc1de186b5bfc'
+sha256sums=('ded0235d86642fc44e4b7892e983ae7e1e074005720da9a6401aaf0321d88d1a'
+            'f3c515339161ec78cfe371d925877afd52af681083971310bb65611306b937d0'
             '342ca922aeda3a13c4dcb7f1b8476484ddd045072bc3f3a85c6c490220605a46'
             '67797860e1c120fc190ccaa1067c9e01365ed67beabd2097946a7f69ef7901a7'
-            '671d911dae6af6b93c20d11a08dc764e014350e31ac2b3482d2c82ab64cc1225'
-            '4ee9d8d9cf06c9fbba8b12ccf56308d1022eff1653f6bc167d4ecba207df4644'
+            '26bf2c16b03c4ed5231736f70564f2c1d21fc7d99a5e5c5f1264ba72254f9ee7'
+            '2074dd1c1d3d4a4582df1cc557a482be8beab7309db9ba9076b3b5a25934943c'
             'b7c0d4ddecb2f253bb88b1d2402d886209eb9e6d83efa2ff7448b4e1e4676195'
-            '0e9e9a9178216a51ab6cb0ae4dc5af46abdd7daed9c001dc50df3cffeeca34ac'
-            '85ca22355a955240d4cc7907c8de488f9cb568f0e792a01eb517cc09e0024176'
+            '0fcf2ac5fc635026f306846780d39ec14d5465f64c16ce4c38357c8c5720dd82'
+            '3112995abe86d245e2dc59a5ad7354ab71407dd42ffe4f205b968154251d105a'
             '54697d3ce2df083c803cbdee5cd27a75a5697ebe93754544faea253f76a08921'
-            'dd371af9dde78b4b5a79f651fbb8777114b58db78d647a5bd208bf93084a0253'
+            '2bc52a04acde6435860dff522074c976415bc60175e6ee044a8b9e972568f43b'
             '821a20ccfaaa27f2aaa5a04d0517bf37740c3339fb8178361bbe76c485b79647'
             'ceef3118a7756d326998f635de4d347fb9d9a9b33e1178cd172a3baff203a3ab'
             '45c95d12847b65acdd3860a212c41b5ff8fe97635f79e7f5b531228ff8e0771a'
@@ -59,6 +61,14 @@ prepare() {
 
 build() {
 	cd "$srcdir"
+	# The extensions stay unstripped, so the compilers replace the build paths they would record.
+	local _map
+	for _map in "$srcdir" "$HOME"; do
+		CFLAGS+=" -ffile-prefix-map=$_map=/build"
+		CXXFLAGS+=" -ffile-prefix-map=$_map=/build"
+		RUSTFLAGS+=" --remap-path-prefix=$_map=/build"
+	done
+	export CFLAGS CXXFLAGS RUSTFLAGS
 	/usr/bin/python3 -m venv --clear "$srcdir/stack"
 	# The pip that installs the lock is itself bound to its published wheel hash.
 	"$srcdir/stack/bin/python" -m pip install -q --no-cache-dir --require-hashes --no-deps --only-binary :all: \
@@ -86,8 +96,24 @@ package() {
 	# Entry-point shebangs and activate scripts carry the build path.
 	grep -rlI --null "$srcdir/stack" "$pkgdir$_prefix/bin" "$pkgdir$_prefix/pyvenv.cfg" |
 		xargs -0 -r sed -i "s|$srcdir/stack|$_prefix|g"
+	# pip records the source directory of the four ported libraries.
+	find "$pkgdir$_prefix/lib" -name direct_url.json -delete
+	find "$pkgdir$_prefix/lib" -name RECORD -exec sed -i '/direct_url\.json,/d' {} +
+	# The Rust bill of materials names the crates by their build directory.
+	find "$pkgdir$_prefix/lib" -path '*.dist-info/sboms/*' -type f -exec sed -i "s|$srcdir|/build|g" {} +
 	find "$pkgdir$_prefix" -name __pycache__ -prune -exec rm -r {} +
-	"$pkgdir$_prefix/bin/python" -m compileall -q -j0 -d "$_prefix/lib" "$pkgdir$_prefix/lib" >/dev/null || true
+	# -B keeps the interpreter's own start-up imports from writing files that name pkgdir. Some wheels ship templates
+	# and Python 2 files that do not compile, so the exit status says nothing.
+	"$pkgdir$_prefix/bin/python" -B -m compileall -q -j0 -d "$_prefix/lib" "$pkgdir$_prefix/lib" >/dev/null || true
+	local _left
+	_left=$(grep -rlF -e "$srcdir" -e "$pkgdir" "$pkgdir$_prefix" || true)
+	if [[ -n $_left ]]; then
+		printf 'build path left in: %s\n' "$_left" >&2
+		return 1
+	fi
+	install -d "$pkgdir/usr/share/licenses/$pkgname"
+	printf '%s\n' "Each distribution keeps its own terms in $_prefix/lib/python3.14/site-packages/NAME.dist-info," \
+		"in the licenses directory or the License fields of METADATA." >"$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 	install -Dm644 requirements.in overrides.txt requirements.lock pip-bootstrap.lock test_python_stack.py \
 		-t "$pkgdir/usr/share/$pkgname/"
 	install -Dm755 gororoba-python "$pkgdir/usr/bin/gororoba-python"
