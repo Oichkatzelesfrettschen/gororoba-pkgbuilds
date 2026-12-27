@@ -41,7 +41,7 @@ sha256sums=('ded0235d86642fc44e4b7892e983ae7e1e074005720da9a6401aaf0321d88d1a'
             '342ca922aeda3a13c4dcb7f1b8476484ddd045072bc3f3a85c6c490220605a46'
             '67797860e1c120fc190ccaa1067c9e01365ed67beabd2097946a7f69ef7901a7'
             '26bf2c16b03c4ed5231736f70564f2c1d21fc7d99a5e5c5f1264ba72254f9ee7'
-            '2074dd1c1d3d4a4582df1cc557a482be8beab7309db9ba9076b3b5a25934943c'
+            '9510dec0ae1e46416ffa2da542a17eee708ebb16d17d4899cfc8ca19e92e74a2'
             'b7c0d4ddecb2f253bb88b1d2402d886209eb9e6d83efa2ff7448b4e1e4676195'
             '0fcf2ac5fc635026f306846780d39ec14d5465f64c16ce4c38357c8c5720dd82'
             '3112995abe86d245e2dc59a5ad7354ab71407dd42ffe4f205b968154251d105a'
@@ -105,8 +105,10 @@ package() {
 	# -B keeps the interpreter's own start-up imports from writing files that name pkgdir. Some wheels ship templates
 	# and Python 2 files that do not compile, so the exit status says nothing.
 	"$pkgdir$_prefix/bin/python" -B -m compileall -q -j0 -d "$_prefix/lib" "$pkgdir$_prefix/lib" >/dev/null || true
-	local _left
-	_left=$(grep -rlF -e "$srcdir" -e "$pkgdir" "$pkgdir$_prefix" || true)
+	local _left _paths=(-e "$srcdir" -e "$pkgdir")
+	# A clean chroot builds with /build as home, which is also the name that replaces the paths.
+	[[ ${HOME:-} == /?* && $HOME != /build ]] && _paths+=(-e "$HOME")
+	_left=$(grep -rlF "${_paths[@]}" "$pkgdir$_prefix" || true)
 	if [[ -n $_left ]]; then
 		printf 'build path left in: %s\n' "$_left" >&2
 		return 1

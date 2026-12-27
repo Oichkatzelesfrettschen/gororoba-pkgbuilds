@@ -86,7 +86,10 @@ def test_ported_transpiler_loads_its_router_and_keeps_the_topology_hash() -> Non
         "from qiskit_ibm_transpiler.utils import compute_topology_hash\n"
         "edges = [[0, 1], [1, 2], [2, 3], [1, 4]]\n"
         "found = compute_topology_hash(SimpleNamespace(env_config={'gateset': [['CX', e] for e in edges]}))\n"
-        "assert found == '7e799239f8573f120a2c5e15cda2e88f', found"
+        "assert found == '7e799239f8573f120a2c5e15cda2e88f', found\n"
+        "assert CircuitRouting.get_dists_max_value() > 0\n"
+        "try:\n    CircuitRouting('/nonexistent/model.safetensors')\nexcept RuntimeError:\n    pass\n"
+        "else:\n    raise SystemExit('a missing model was accepted')"
     )
 
 
