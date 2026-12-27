@@ -1,0 +1,58 @@
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -19,7 +19,7 @@
+ license = { file = "LICENSE"}
+ requires-python = ">=3.6"
+ dependencies = [
+-	"qiskit==0.43.2"
++	"qiskit>=1.0", "qiskit-aer"
+ ]
+ classifiers = [
+ 	"License :: OSI Approved :: MIT License",
+--- a/qiskit_debugger/qiskit_debugger.py
++++ b/qiskit_debugger/qiskit_debugger.py
+@@ -1,20 +1,38 @@
+-from qiskit import Aer, execute, transpile
+-from qiskit import QuantumCircuit
++from qiskit import QuantumCircuit, transpile
++from qiskit_aer import Aer
+ from qiskit.visualization import plot_histogram
+ 
+ from pprint import pprint
+ 
+ hw_backend = None
+ 
++class _SamplerResult:
++    """The counts of one circuit from SamplerV2, under the method name of a Result."""
++
++    def __init__(self, result):
++        self._result = result
++
++    def get_counts(self):
++        return self._result[0].join_data().get_counts()
++
++
++def _execute(circ, backend, shots):
++    """Transpile at level 1 and run, as qiskit.execute did before Qiskit 1.0; return the result."""
++    compiled = transpile(circ, backend, optimization_level=1)
++    if type(backend).__module__.startswith("qiskit_ibm_runtime"):
++        # IBM backends no longer run circuits themselves.
++        from qiskit_ibm_runtime import SamplerV2
++
++        return _SamplerResult(SamplerV2(mode=backend).run([compiled], shots=shots).result())
++    return backend.run(compiled, shots=shots).result()
++
+ def run_circuit(circ, simulator='qasm_simulator', use_hardware=False):
+     if not use_hardware:
+         backend = Aer.get_backend(simulator)
+-        job = execute(circ, backend, shots=1000)
+-        result = job.result()
++        result = _execute(circ, backend, 1000)
+     
+     if use_hardware:
+-        hw_job1 = execute(circ, hw_backend, shots=1000)
+-        result = hw_job1.result()
++        result = _execute(circ, hw_backend, 1000)
+ 
+     return result
+ 

@@ -30,6 +30,7 @@ epsonscan2-bin	PKGBUILDS	epsonscan2-bin	d7f155862f7d7930cd23e684af2fb0334a78ce32
 facecam-tui-git	PKGBUILDS	facecam-tui-git	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 flexiblas	AUR	flexiblas	4047ca7af2cda377e53da9ee559500ec237a5fad	2026-11-24T23:10:00Z
 gcc13-sidecar-bin	PKGBUILDS	gcc13-sidecar-bin	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
+gororoba-python-stack	new	-	-	2026-12-26T19:30:00Z
 gowin-eda	PKGBUILDS	pkgbuilds-in-progress/fpga/gowin-eda	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 graft	PKGBUILDS	local/graft	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 greenboost-dkms	PKGBUILDS	greenboost-dkms	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z

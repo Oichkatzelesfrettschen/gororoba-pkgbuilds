@@ -1,0 +1,129 @@
+--- a/qiskit_dynamics/backend/__init__.py
++++ b/qiskit_dynamics/backend/__init__.py
+@@ -42,4 +42,21 @@
+    default_experiment_result_function
+ """
+ 
+-from .dynamics_backend import DynamicsBackend, default_experiment_result_function
++try:
++    from .dynamics_backend import DynamicsBackend, default_experiment_result_function
++except ImportError as error:
++    from qiskit import __version__ as _qiskit_version
++
++    if int(_qiskit_version.split(".")[0]) < 2 or (error.name or "").split(".")[0] != "qiskit":
++        raise
++    _reason = f"needs qiskit.pulse and qiskit.qobj, which Qiskit 2 removed ({error})"
++
++    class DynamicsBackend:
++        """Unavailable: the pulse backend needs modules that Qiskit 2 removed."""
++
++        def __init__(self, *args, **kwargs):
++            raise ImportError(f"DynamicsBackend {_reason}")
++
++    def default_experiment_result_function(*args, **kwargs):
++        """Unavailable: see DynamicsBackend."""
++        raise ImportError(f"default_experiment_result_function {_reason}")
+--- a/qiskit_dynamics/__init__.py
++++ b/qiskit_dynamics/__init__.py
+@@ -39,7 +39,7 @@
+ from .solvers.solver_classes import Solver
+ from .solvers.perturbative_solvers.dyson_solver import DysonSolver
+ from .solvers.perturbative_solvers.magnus_solver import MagnusSolver
+-from .backend.dynamics_backend import DynamicsBackend
++from .backend import DynamicsBackend
+ 
+ from . import models
+ from . import signals
+--- a/qiskit_dynamics/pulse/pulse_to_signals.py
++++ b/qiskit_dynamics/pulse/pulse_to_signals.py
+@@ -22,23 +22,33 @@
+ import numpy as np
+ import sympy as sym
+ 
+-from qiskit.pulse import (
+-    Schedule,
+-    Play,
+-    ShiftPhase,
+-    SetPhase,
+-    ShiftFrequency,
+-    SetFrequency,
+-    Waveform,
+-    MeasureChannel,
+-    DriveChannel,
+-    ControlChannel,
+-    AcquireChannel,
+-)
+-from qiskit.pulse.exceptions import PulseError
+-from qiskit.pulse.library import SymbolicPulse
++try:
++    from qiskit.pulse import (
++        Schedule,
++        Play,
++        ShiftPhase,
++        SetPhase,
++        ShiftFrequency,
++        SetFrequency,
++        Waveform,
++        MeasureChannel,
++        DriveChannel,
++        ControlChannel,
++        AcquireChannel,
++    )
++    from qiskit.pulse.exceptions import PulseError
++    from qiskit.pulse.library import SymbolicPulse
++except ImportError as error:
++    if (error.name or "").split(".")[0] != "qiskit":
++        raise
++    # Qiskit 2 removed qiskit.pulse. InstructionToSignals still holds its settings and refuses to convert below.
++    Schedule = SymbolicPulse = None
++
+ from qiskit import QiskitError
+ 
++if Schedule is None:
++    PulseError = QiskitError
++
+ from qiskit_dynamics import DYNAMICS_NUMPY as unp
+ from qiskit_dynamics import ArrayLike
+ 
+@@ -403,3 +413,11 @@
+             "size dt. As shifts of the frequency from the analog frequency are handled digitally, "
+             "this will result in aliasing effects."
+         )
++
++
++if Schedule is None:
++
++    def _refuse(self, *args, **kwargs):
++        raise QiskitError("InstructionToSignals converts schedules of qiskit.pulse, which Qiskit 2 removed.")
++
++    InstructionToSignals.get_signals = InstructionToSignals.get_awg_signals = _refuse
+--- a/qiskit_dynamics/solvers/solver_classes.py
++++ b/qiskit_dynamics/solvers/solver_classes.py
+@@ -26,8 +26,25 @@
+ from scipy.integrate._ivp.ivp import OdeResult
+ 
+ from qiskit import QiskitError
+-from qiskit.pulse import Schedule, ScheduleBlock
+-from qiskit.pulse.transforms import block_to_schedule
++
++try:
++    from qiskit.pulse import Schedule, ScheduleBlock
++    from qiskit.pulse.transforms import block_to_schedule
++except ImportError as error:
++    if (error.name or "").split(".")[0] != "qiskit":
++        raise
++
++    # Qiskit 2 removed qiskit.pulse, so no caller can hold a schedule and the solvers take signals alone.
++    class Schedule:
++        """Stands for the removed qiskit.pulse.Schedule in type checks."""
++
++    class ScheduleBlock:
++        """Stands for the removed qiskit.pulse.ScheduleBlock in type checks."""
++
++    def block_to_schedule(block):
++        """Qiskit 2 cannot build a schedule block."""
++        raise QiskitError("Schedules need qiskit.pulse, which Qiskit 2 removed.")
++
+ 
+ from qiskit.circuit import Gate, QuantumCircuit
+ from qiskit.quantum_info.operators.base_operator import BaseOperator

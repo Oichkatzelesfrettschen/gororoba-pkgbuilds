@@ -1,0 +1,26 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3cd1b84..1afc622 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -48,7 +48,7 @@ include(ExternalProject)
+ ExternalProject_Add(Eigen3
+ 		PREFIX             ${EIGEN3_ROOT}
+ 		GIT_REPOSITORY     https://gitlab.com/libeigen/eigen.git
+-		GIT_TAG            3.4
++		GIT_TAG            3147391d946bb4b6c68edd901f2add6ac1f31f8c # 3.4.0
+ 
+ 		CONFIGURE_COMMAND ""
+ 		BUILD_COMMAND ""
+diff --git a/pyproject.toml b/pyproject.toml
+index 179b7bf..e79930f 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -18,7 +18,7 @@ dependencies = [
+   "ipython>=8.14.0",
+   "matplotlib>=3.5.2",
+   "networkx>=2.6.3",
+-  "numpy>=1.20.3,<2.0.0",
++  "numpy>=1.20.3",
+   "ply~=3.11",
+   "pybind11>=2.10.3",
+   "requests>=2.26.0",

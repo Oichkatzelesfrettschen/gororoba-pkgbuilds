@@ -1,0 +1,122 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+# One Python 3.14 environment for every repository of the workspace. Some
+# distributions cap Qiskit, pydantic or numpy below the versions locked here;
+# overrides.txt replaces those caps, so pip check reports conflicts by design
+# and test_python_stack.py decides which libraries work. Four libraries predate
+# Qiskit 2 or Python 3.14 and build from source with the port-*.patch files:
+# qiskit-debugger, qiskit-dynamics, pyquafu and qiskit-ibm-transpiler.
+pkgname=gororoba-python-stack
+pkgver=2026.12.26
+pkgrel=3
+pkgdesc="Shared Python environment of the gororoba workspace, one hash-locked set with version caps overridden"
+arch=('x86_64')
+url="https://github.com/Oichkatzelesfrettschen/gororoba-pkgbuilds"
+license=('LicenseRef-various')
+depends=('python>=3.14' 'python<3.15' gcc-libs glibc sdl2 freetype2 libpng)
+optdepends=('nvidia-utils: CUDA kernels of torch and pennylane-lightning'
+            'graphviz: drawing of circuit graphs')
+makedepends=(gcc patch git cmake rust pkgconf)
+options=(!strip !debug)
+_prefix=/opt/$pkgname
+source=(
+	requirements.in
+	overrides.txt
+	requirements.lock
+	pip-bootstrap.lock
+	sympy-1.14.0-mpmath-1.4.patch
+	test_python_stack.py
+	gororoba-python
+	port-dbg.patch
+	port-dyn.patch
+	port-pyquafu.patch
+	port-transpiler.patch
+	https://files.pythonhosted.org/packages/60/fa/f0a5ddd083a9bbc1f65c3085cc1c444395ab100ced3b90fd83addfefcaf9/qiskit_debugger-0.1.2.tar.gz
+	https://files.pythonhosted.org/packages/38/76/09e2490b3ab4273e43c781a3641ae1f3ebf3277503ccda0c2a59288138b5/qiskit_dynamics-0.6.0.tar.gz
+	pyquafu-0.4.5.tar.gz::https://github.com/ScQ-Cloud/pyquafu/archive/refs/tags/v0.4.5.tar.gz
+	qiskit-ibm-transpiler-0.19.0.tar.gz::https://github.com/Qiskit/qiskit-ibm-transpiler/archive/refs/tags/0.19.0.tar.gz
+)
+sha256sums=('ded0235d86642fc44e4b7892e983ae7e1e074005720da9a6401aaf0321d88d1a'
+            'f3c515339161ec78cfe371d925877afd52af681083971310bb65611306b937d0'
+            '342ca922aeda3a13c4dcb7f1b8476484ddd045072bc3f3a85c6c490220605a46'
+            '67797860e1c120fc190ccaa1067c9e01365ed67beabd2097946a7f69ef7901a7'
+            '26bf2c16b03c4ed5231736f70564f2c1d21fc7d99a5e5c5f1264ba72254f9ee7'
+            '9510dec0ae1e46416ffa2da542a17eee708ebb16d17d4899cfc8ca19e92e74a2'
+            'b7c0d4ddecb2f253bb88b1d2402d886209eb9e6d83efa2ff7448b4e1e4676195'
+            '0fcf2ac5fc635026f306846780d39ec14d5465f64c16ce4c38357c8c5720dd82'
+            '3112995abe86d245e2dc59a5ad7354ab71407dd42ffe4f205b968154251d105a'
+            '54697d3ce2df083c803cbdee5cd27a75a5697ebe93754544faea253f76a08921'
+            '2bc52a04acde6435860dff522074c976415bc60175e6ee044a8b9e972568f43b'
+            '821a20ccfaaa27f2aaa5a04d0517bf37740c3339fb8178361bbe76c485b79647'
+            'ceef3118a7756d326998f635de4d347fb9d9a9b33e1178cd172a3baff203a3ab'
+            '45c95d12847b65acdd3860a212c41b5ff8fe97635f79e7f5b531228ff8e0771a'
+            '77826bd50e26952615a486a06acd2b1af3f2ba201f46f36ca178f218336e4bbd')
+
+prepare() {
+	patch -s -N -p1 -d qiskit_debugger-0.1.2 <port-dbg.patch
+	patch -s -N -p1 -d qiskit_dynamics-0.6.0 <port-dyn.patch
+	patch -s -N -p1 -d pyquafu-0.4.5 <port-pyquafu.patch
+	patch -s -N -p1 -d qiskit-ibm-transpiler-0.19.0 <port-transpiler.patch
+}
+
+build() {
+	cd "$srcdir"
+	# The extensions stay unstripped, so the compilers replace the build paths they would record.
+	local _map
+	for _map in "$srcdir" "$HOME"; do
+		CFLAGS+=" -ffile-prefix-map=$_map=/build"
+		CXXFLAGS+=" -ffile-prefix-map=$_map=/build"
+		RUSTFLAGS+=" --remap-path-prefix=$_map=/build"
+	done
+	export CFLAGS CXXFLAGS RUSTFLAGS
+	/usr/bin/python3 -m venv --clear "$srcdir/stack"
+	# The pip that installs the lock is itself bound to its published wheel hash.
+	"$srcdir/stack/bin/python" -m pip install -q --no-cache-dir --require-hashes --no-deps --only-binary :all: \
+		-r "$srcdir/pip-bootstrap.lock"
+	# Several distributions declare an upper Python bound below 3.14; the check decides whether they run.
+	"$srcdir/stack/bin/python" -m pip install -q --no-cache-dir --require-hashes --no-deps --ignore-requires-python \
+		-r "$srcdir/requirements.lock"
+	"$srcdir/stack/bin/python" -m pip install -q --no-cache-dir --no-deps \
+		./qiskit_debugger-0.1.2 ./qiskit_dynamics-0.6.0 ./pyquafu-0.4.5 ./qiskit-ibm-transpiler-0.19.0
+	# sympy 1.14.0 reads mpmath names that mpmath 1.4 moved.
+	patch -s -N -p1 -d "$srcdir/stack/lib/python3.14/site-packages" <"$srcdir/sympy-1.14.0-mpmath-1.4.patch"
+}
+
+check() {
+	cd "$srcdir"
+	GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 MPLBACKEND=Agg \
+		"$srcdir/stack/bin/python" -P -m pytest -q -p no:cacheprovider test_python_stack.py
+}
+
+package() {
+	install -d "$pkgdir$_prefix"
+	cp -a "$srcdir/stack/." "$pkgdir$_prefix/"
+	# venv adds a link with a non-ASCII name, which bsdtar cannot archive in the C locale.
+	find "$pkgdir$_prefix/bin" -type l -name '*thon' ! -name 'python' -delete
+	# Entry-point shebangs and activate scripts carry the build path.
+	grep -rlI --null "$srcdir/stack" "$pkgdir$_prefix/bin" "$pkgdir$_prefix/pyvenv.cfg" |
+		xargs -0 -r sed -i "s|$srcdir/stack|$_prefix|g"
+	# pip records the source directory of the four ported libraries.
+	find "$pkgdir$_prefix/lib" -name direct_url.json -delete
+	find "$pkgdir$_prefix/lib" -name RECORD -exec sed -i '/direct_url\.json,/d' {} +
+	# The Rust bill of materials names the crates by their build directory.
+	find "$pkgdir$_prefix/lib" -path '*.dist-info/sboms/*' -type f -exec sed -i "s|$srcdir|/build|g" {} +
+	find "$pkgdir$_prefix" -name __pycache__ -prune -exec rm -r {} +
+	# -B keeps the interpreter's own start-up imports from writing files that name pkgdir. Some wheels ship templates
+	# and Python 2 files that do not compile, so the exit status says nothing.
+	"$pkgdir$_prefix/bin/python" -B -m compileall -q -j0 -d "$_prefix/lib" "$pkgdir$_prefix/lib" >/dev/null || true
+	local _left _paths=(-e "$srcdir" -e "$pkgdir")
+	# A clean chroot builds with /build as home, which is also the name that replaces the paths.
+	[[ ${HOME:-} == /?* && $HOME != /build ]] && _paths+=(-e "$HOME")
+	_left=$(grep -rlF "${_paths[@]}" "$pkgdir$_prefix" || true)
+	if [[ -n $_left ]]; then
+		printf 'build path left in: %s\n' "$_left" >&2
+		return 1
+	fi
+	install -d "$pkgdir/usr/share/licenses/$pkgname"
+	printf '%s\n' "Each distribution keeps its own terms in $_prefix/lib/python3.14/site-packages/NAME.dist-info," \
+		"in the licenses directory or the License fields of METADATA." >"$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	install -Dm644 requirements.in overrides.txt requirements.lock pip-bootstrap.lock test_python_stack.py \
+		-t "$pkgdir/usr/share/$pkgname/"
+	install -Dm755 gororoba-python "$pkgdir/usr/bin/gororoba-python"
+}
