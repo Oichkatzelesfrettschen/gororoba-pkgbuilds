@@ -5,6 +5,7 @@ pkgbase = python-rebound
 	url = https://github.com/hannorein/rebound
 	arch = x86_64
 	license = GPL-3.0-or-later
+	license = BSD-2-Clause
 	makedepends = python-build
 	makedepends = python-installer
 	makedepends = python-setuptools>=59.0.0

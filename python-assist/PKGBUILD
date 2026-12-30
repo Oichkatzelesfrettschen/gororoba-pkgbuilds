@@ -25,30 +25,38 @@ check() {
 	python -m installer --destdir="$srcdir/check-root" dist/*.whl
 	local _site
 	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
-	# libassist finds librebound beside itself once installed; the scratch root holds libassist alone.
-	local _rebound
-	_rebound=$(python -P -c 'import pathlib, rebound; print(pathlib.Path(rebound.__file__).parents[1])')
+	# libassist looks for librebound in its own directory, as it does once installed.
+	ln -s "$_site"/librebound.*.so "$srcdir/check-root$_site/"
 	cd "$srcdir"
-	LD_LIBRARY_PATH="$_rebound" HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
 		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
 import os
+import subprocess
 import sys
 from importlib.metadata import version
 
 import assist
 import rebound
+from assist import Extras
 
-# The library loads beside REBOUND, and a missing ephemeris is an error, not a crash.
+root = os.environ["CHECK_ROOT"]
+dynamic = subprocess.run(
+    ["readelf", "-d", assist.__libpath__], capture_output=True, text=True, check=True
+).stdout
+ok = "$ORIGIN" in dynamic and "librebound" in dynamic
+ok = ok and assist.__version__ == os.environ["PKGVER"] and assist.__libpath__.startswith(root)
+ok = ok and rebound.__version__.startswith("4.") and callable(Extras)
+# The C library answers a missing ephemeris with its own message.
 try:
     assist.Ephem("/nonexistent/planets.bsp")
     ok = False
-except Exception as error:
-    print(type(error).__name__, error)
-    ok = rebound.__version__.startswith("4.")
-print(assist.__file__, version("assist"), ok)
+except RuntimeError as error:
+    print(error)
+    ok = ok and "ephemeris file" in str(error)
+print(assist.__file__, assist.__libpath__, version("assist"), ok)
 sys.exit(
     version("assist") != os.environ["PKGVER"]
-    or not assist.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not assist.__file__.startswith(root)
     or not ok
 )
 EOF

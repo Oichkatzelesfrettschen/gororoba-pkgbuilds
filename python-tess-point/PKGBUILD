@@ -32,16 +32,25 @@ import os
 import sys
 from importlib.metadata import version
 
-import tess_stars2px
+import tess_stars2px as tess
 
 # pi Mensae: TESS observed it in sector 1 on camera 4, CCD 2.
-found = tess_stars2px.tess_stars2px_function_entry(261136679, 84.291188, -80.46912)
-rows = list(zip(found[3], found[4], found[5], strict=True))
-ok = (1, 4, 2) in [tuple(int(x) for x in row) for row in rows]
-print(tess_stars2px.__file__, version("tess-point"), rows[:3], ok)
+RA, DEC = 84.291188, -80.46912
+found = tess.tess_stars2px_function_entry(261136679, RA, DEC, trySector=1)
+rows = [tuple(int(x) for x in row) for row in zip(found[3], found[4], found[5], strict=True)]
+ok = rows == [(1, 4, 2)]
+column, row = float(found[6][0]), float(found[7][0])
+# The pixel maps back to the star; one TESS pixel is 0.0058 degree.
+ra, dec, _ = tess.tess_stars2px_reverse_function_entry(1, 4, 2, column, row)
+ok = ok and abs(float(dec) - DEC) < 6e-4 and abs(float(ra) - RA) * 0.1656 < 6e-4
+# Velocity aberration moves the star by up to 21 arcseconds, one pixel.
+moved = tess.tess_stars2px_function_entry(261136679, RA, DEC, trySector=1, aberrate=True)
+shift = max(abs(float(moved[6][0]) - column), abs(float(moved[7][0]) - row))
+ok = ok and 0 < shift < 1.5
+print(tess.__file__, version("tess-point"), rows, column, row, float(ra), float(dec), shift, ok)
 sys.exit(
     version("tess-point") != os.environ["PKGVER"]
-    or not tess_stars2px.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not tess.__file__.startswith(os.environ["CHECK_ROOT"])
     or not ok
 )
 EOF

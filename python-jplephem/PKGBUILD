@@ -30,15 +30,18 @@ check() {
 		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
 import os
 import sys
+import unittest
 from importlib.metadata import version
 
 import jplephem
 from jplephem.calendar import compute_julian_date
-from jplephem.spk import SPK
+from jplephem.test import TestDAFBytesIO
 
-# J2000.0 begins 0.5 day after this midnight; the SPK reader imports.
-ok = compute_julian_date(2000, 1, 1) == 2451544.5 and callable(SPK.open)
-print(jplephem.__file__, version("jplephem"), ok)
+# The upstream cases that need no ephemeris download write and read a DAF file, the container of an SPK, in memory.
+suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestDAFBytesIO)
+result = unittest.TextTestRunner().run(suite)
+ok = result.wasSuccessful() and result.testsRun >= 4 and compute_julian_date(2000, 1, 1) == 2451544.5
+print(jplephem.__file__, version("jplephem"), result.testsRun, ok)
 sys.exit(
     version("jplephem") != os.environ["PKGVER"]
     or not jplephem.__file__.startswith(os.environ["CHECK_ROOT"])
