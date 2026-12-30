@@ -1,0 +1,80 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-jplephem
+_pkg=jplephem
+pkgver=2.24
+pkgrel=1
+pkgdesc="Reader of JPL planetary ephemeris files"
+arch=('any')
+url="https://github.com/brandon-rhodes/python-jplephem"
+license=('MIT')
+depends=('python' 'python-numpy')
+makedepends=('python-build' 'python-installer' 'python-setuptools')
+source=("https://files.pythonhosted.org/packages/source/j/jplephem/$_pkg-$pkgver.tar.gz")
+sha256sums=('354fe1adae022264ab46f18afb6af26211277cfd7b3ef90400755fcabe93bc11')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
+import tempfile
+import unittest
+from importlib.metadata import version
+from struct import pack
+
+import jplephem
+import numpy as np
+from jplephem.calendar import compute_julian_date
+from jplephem.daf import DAF, FTPSTR
+from jplephem.spk import SPK
+from jplephem.test import TestDAFBytesIO
+
+# The upstream cases that need no ephemeris download write and read a DAF file, the container of an SPK, in memory.
+suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestDAFBytesIO)
+result = unittest.TextTestRunner().run(suite)
+ok = result.wasSuccessful() and result.testsRun >= 4 and compute_julian_date(2000, 1, 1) == 2451544.5
+
+# One SPK segment of type 2: over two days about J2000, s runs from -1 to 1 and the place is (1 + 2 s, 3 s^2, -s) km.
+DAY = 86400.0
+header = b"DAF/SPK " + pack("<ii", 2, 6) + b"check".ljust(60) + pack("<iii", 2, 2, 513) + b"LTL-IEEE"
+header = header.ljust(699, b"\0") + FTPSTR
+blank = header.ljust(1024, b"\0") + bytes(1024) + b" " * 1024
+place = [1.0, 2.0, 0.0, 1.5, 0.0, 1.5, 0.0, -1.0, 0.0]
+segment = np.array([0.0, DAY, *place, -DAY, 2 * DAY, 11.0, 1.0])
+with tempfile.TemporaryDirectory() as folder:
+    path = os.path.join(folder, "check.bsp")
+    with open(path, "wb") as out:
+        out.write(blank)
+    with open(path, "r+b") as handle:
+        DAF(handle).add_array(b"CHECK", (-DAY, DAY, 10, 0, 1, 2), segment)
+    with SPK.open(path) as kernel:
+        got, rate = kernel[0, 10].compute_and_differentiate(2451545.0 + np.array([0.0, 0.5]))
+ok = ok and np.allclose(got, [[1.0, 2.0], [0.0, 0.75], [0.0, -0.5]], rtol=0, atol=1e-9)
+ok = ok and np.allclose(rate, [[2.0, 2.0], [0.0, 3.0], [-1.0, -1.0]], rtol=0, atol=1e-9)
+print(jplephem.__file__, version("jplephem"), result.testsRun, got.tolist(), rate.tolist(), ok)
+sys.exit(
+    version("jplephem") != os.environ["PKGVER"]
+    or not jplephem.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

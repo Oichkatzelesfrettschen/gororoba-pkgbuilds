@@ -1,0 +1,69 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-assist
+_pkg=assist
+pkgver=1.2.3
+pkgrel=1
+pkgdesc="Ephemeris-quality test particle integrations for REBOUND"
+arch=('x86_64')
+url="https://github.com/matthewholman/assist"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-numpy' 'python-rebound>=4.4.11' 'python-rebound<5' 'glibc')
+makedepends=('python-build' 'python-installer' 'python-setuptools')
+source=("https://files.pythonhosted.org/packages/source/a/assist/$_pkg-$pkgver.tar.gz")
+sha256sums=('caed35a09f64afb537045cd6a2e262dc71a43b3aefe92aacf2303b00c7fec589')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+	# libassist looks for librebound in its own directory, as it does once installed.
+	ln -s "$_site"/librebound.*.so "$srcdir/check-root$_site/"
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import subprocess
+import sys
+from importlib.metadata import version
+
+import assist
+import rebound
+from assist import Extras
+
+root = os.environ["CHECK_ROOT"]
+dynamic = subprocess.run(
+    ["readelf", "-d", assist.__libpath__], capture_output=True, text=True, check=True
+).stdout
+ok = "$ORIGIN" in dynamic and "librebound" in dynamic
+ok = ok and assist.__version__ == os.environ["PKGVER"] and assist.__libpath__.startswith(root)
+ok = ok and rebound.__version__.startswith("4.") and callable(Extras)
+# The C library answers a missing ephemeris with its own message.
+try:
+    assist.Ephem("/nonexistent/planets.bsp")
+    ok = False
+except RuntimeError as error:
+    print(error)
+    ok = ok and "ephemeris file" in str(error)
+print(assist.__file__, assist.__libpath__, version("assist"), ok)
+sys.exit(
+    version("assist") != os.environ["PKGVER"]
+    or not assist.__file__.startswith(root)
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

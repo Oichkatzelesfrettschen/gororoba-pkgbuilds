@@ -1,0 +1,5 @@
+# python-assist requires rebound below 5 and compiles against its header, so both move in one pull request.
+[python-rebound]
+source = "pypi"
+pypi = "rebound"
+include_regex = "^4[.][0-9]+([.][0-9]+)*([.]post[0-9]+)?$"

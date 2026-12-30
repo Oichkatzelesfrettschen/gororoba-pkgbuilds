@@ -1,0 +1,80 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-rebound
+_pkg=rebound
+pkgver=4.6.0
+pkgrel=1
+pkgdesc="N-body integrator for planetary dynamics"
+arch=('x86_64')
+url="https://github.com/hannorein/rebound"
+license=('GPL-3.0-or-later' 'BSD-2-Clause')
+depends=('python' 'glibc')
+makedepends=('python-build' 'python-installer' 'python-setuptools>=59.0.0')
+source=("https://files.pythonhosted.org/packages/source/r/rebound/$_pkg-$pkgver.tar.gz")
+sha256sums=('46e2edda7c6e88444e8c7dd095aa4040f558079a19f62d918d56c0d68b9500e3')
+
+# _notice_source FILE HOLDER NAME: install a compiled source whose header
+# comment is the only copy of its license notice, after checking that the
+# header names HOLDER and carries the binary-redistribution clause.
+_notice_source() {
+	grep -qF "$2" "$1"
+	grep -qF 'Redistributions in binary form' "$1"
+	install -Dm644 "$1" "$pkgdir/usr/share/licenses/$pkgname/$3"
+}
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
+from importlib.metadata import version
+from math import pi
+
+import rebound
+
+root = os.environ["CHECK_ROOT"]
+# An orbit of e = 0.3 starts at pericenter, x = 0.7, stands at apocenter, x = -1.3, half a period later, and returns.
+sim = rebound.Simulation()
+sim.integrator = "ias15"
+sim.add(m=1.0)
+sim.add(m=0.0, a=1.0, e=0.3)
+places = []
+for time in (0.0, pi, 2 * pi):
+    sim.integrate(time, exact_finish_time=1)
+    places.append((sim.particles[1].x, sim.particles[1].y))
+want = ((0.7, 0.0), (-1.3, 0.0), (0.7, 0.0))
+ok = sim.t == 2 * pi and all(
+    abs(a - b) < 1e-10 for got, exact in zip(places, want, strict=True) for a, b in zip(got, exact, strict=True)
+)
+# python-assist compiles against this header.
+with open(os.path.join(os.path.dirname(rebound.__file__), "rebound.h")) as header:
+    ok = ok and "struct reb_simulation {" in header.read()
+ok = ok and rebound.__version__ == os.environ["PKGVER"] and os.path.realpath(rebound.__libpath__).startswith(root)
+print(rebound.__file__, rebound.__libpath__, version("rebound"), places, ok)
+sys.exit(
+    version("rebound") != os.environ["PKGVER"]
+    or not rebound.__file__.startswith(root)
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	# The Bulirsch-Stoer integrator compiles into librebound under a second, two-clause BSD notice.
+	_notice_source src/integrator_bs.c 'Ernst Hairer' LICENSE.bsd.integrator_bs.c
+}
