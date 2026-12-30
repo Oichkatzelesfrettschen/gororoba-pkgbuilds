@@ -1,0 +1,4 @@
+[python-assist]
+source = "pypi"
+pypi = "assist"
+exclude_regex = "(alpha|beta|rc|dev)"

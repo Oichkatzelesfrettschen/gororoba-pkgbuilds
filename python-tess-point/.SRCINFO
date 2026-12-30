@@ -1,0 +1,18 @@
+pkgbase = python-tess-point
+	pkgdesc = Pixel coordinates of sky positions in each TESS sector
+	pkgver = 0.9.5.post1
+	pkgrel = 1
+	url = https://github.com/christopherburke/tess-point
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	depends = python
+	depends = python-astropy
+	depends = python-numpy
+	depends = python-scipy
+	source = https://files.pythonhosted.org/packages/source/t/tess-point/tess_point-0.9.5.post1.tar.gz
+	sha256sums = 214d95117487f2e7a67f4b42ed4309a52a2c74463b643bf5924cae20d8f2472b
+
+pkgname = python-tess-point

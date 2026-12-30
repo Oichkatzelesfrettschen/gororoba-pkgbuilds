@@ -1,0 +1,54 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-tess-point
+_pkg=tess_point
+pkgver=0.9.5.post1
+pkgrel=1
+pkgdesc="Pixel coordinates of sky positions in each TESS sector"
+arch=('any')
+url="https://github.com/christopherburke/tess-point"
+license=('MIT')
+depends=('python' 'python-astropy' 'python-numpy' 'python-scipy')
+makedepends=('python-build' 'python-installer' 'python-setuptools')
+source=("https://files.pythonhosted.org/packages/source/t/tess-point/$_pkg-$pkgver.tar.gz")
+sha256sums=('214d95117487f2e7a67f4b42ed4309a52a2c74463b643bf5924cae20d8f2472b')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
+from importlib.metadata import version
+
+import tess_stars2px
+
+# pi Mensae: TESS observed it in sector 1 on camera 4, CCD 2.
+found = tess_stars2px.tess_stars2px_function_entry(261136679, 84.291188, -80.46912)
+rows = list(zip(found[3], found[4], found[5], strict=True))
+ok = (1, 4, 2) in [tuple(int(x) for x in row) for row in rows]
+print(tess_stars2px.__file__, version("tess-point"), rows[:3], ok)
+sys.exit(
+    version("tess-point") != os.environ["PKGVER"]
+    or not tess_stars2px.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

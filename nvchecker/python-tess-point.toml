@@ -1,0 +1,4 @@
+[python-tess-point]
+source = "pypi"
+pypi = "tess-point"
+exclude_regex = "(alpha|beta|rc|dev)"

@@ -1,0 +1,54 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-jplephem
+_pkg=jplephem
+pkgver=2.24
+pkgrel=1
+pkgdesc="Reader of JPL planetary ephemeris files"
+arch=('any')
+url="https://github.com/brandon-rhodes/python-jplephem"
+license=('MIT')
+depends=('python' 'python-numpy')
+makedepends=('python-build' 'python-installer' 'python-setuptools')
+source=("https://files.pythonhosted.org/packages/source/j/jplephem/$_pkg-$pkgver.tar.gz")
+sha256sums=('354fe1adae022264ab46f18afb6af26211277cfd7b3ef90400755fcabe93bc11')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
+from importlib.metadata import version
+
+import jplephem
+from jplephem.calendar import compute_julian_date
+from jplephem.spk import SPK
+
+# J2000.0 begins 0.5 day after this midnight; the SPK reader imports.
+ok = compute_julian_date(2000, 1, 1) == 2451544.5 and callable(SPK.open)
+print(jplephem.__file__, version("jplephem"), ok)
+sys.exit(
+    version("jplephem") != os.environ["PKGVER"]
+    or not jplephem.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

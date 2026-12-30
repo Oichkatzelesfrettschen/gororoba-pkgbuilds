@@ -84,6 +84,7 @@ python-amazon-braket-default-simulator	workspace-infrastructure (private)	packag
 python-amazon-braket-schemas	workspace-infrastructure (private)	packaging/python-amazon-braket-schemas	99a76ed	2026-11-24T18:55:27Z
 python-amazon-braket-sdk	workspace-infrastructure (private)	packaging/python-amazon-braket-sdk	99a76ed	2026-11-24T18:55:27Z
 python-amazon-ion	workspace-infrastructure (private)	packaging/python-amazon-ion	99a76ed	2026-11-24T18:55:27Z
+python-assist	new	-	-	2026-12-30T19:44:49Z
 python-astropy-healpix	new	-	-	2026-12-11T01:04:00Z
 python-astroquery	new	-	-	2026-12-11T01:04:00Z
 python-asyncio-atexit	new	-	-	2026-11-24T23:05:46Z
@@ -137,6 +138,7 @@ python-hyprat	workspace-infrastructure (private)	packaging/python-hyprat	99a76ed
 python-ibm-cloud-sdk-core	AUR	python-ibm-cloud-sdk-core	37e2fe3c2661f90ac98673886beb2e0adb1842b7	2026-11-25T05:10:00Z
 python-ibm-platform-services	AUR	python-ibm-platform-services	eb9710779fbe9ce96f873f041f25da75d48e67f9	2026-11-25T05:10:00Z
 python-ibm-quantum-schemas	workspace-infrastructure (private)	packaging/python-ibm-quantum-schemas	99a76ed	2026-11-24T18:55:27Z
+python-jplephem	new	-	-	2026-12-30T19:44:49Z
 python-jsii	workspace-infrastructure (private)	packaging/python-jsii	99a76ed	2026-11-24T18:55:27Z
 python-jsonconversion	workspace-infrastructure (private)	packaging/python-jsonconversion	99a76ed	2026-11-24T18:55:27Z
 python-jsonschema-objects	workspace-infrastructure (private)	packaging/python-jsonschema-objects	99a76ed	2026-11-24T18:55:27Z
@@ -228,6 +230,7 @@ python-qubasic	workspace-infrastructure (private)	packaging/python-qubasic	99a76
 python-quimb	AUR	python-quimb	7b9ab4a53fc3a86dca6ad334de3b789e35aaf336	2026-12-04T01:16:02Z
 python-qutip	AUR	python-qutip	3da715bc4f8c146fcb9a403545b26a84158de16f	2026-11-24T23:05:04Z
 python-qwasm	new	-	-	2026-11-24T23:06:00Z
+python-rebound	new	-	-	2026-12-30T19:44:49Z
 python-redshift-connector	workspace-infrastructure (private)	packaging/python-redshift-connector	99a76ed	2026-11-24T18:55:27Z
 python-reproject	new	-	-	2026-12-11T03:30:00Z
 python-runningman	workspace-infrastructure (private)	packaging/python-runningman	99a76ed	2026-11-24T18:55:27Z
@@ -245,6 +248,7 @@ python-splitoct	workspace-infrastructure (private)	packaging/python-splitoct	99a
 python-stim	workspace-infrastructure (private)	packaging/python-stim	99a76ed	2026-11-24T18:55:27Z
 python-syngular	new	-	-	2026-12-19T16:53:07Z
 python-tensornetwork	new	-	-	2026-11-24T23:06:00Z
+python-tess-point	new	-	-	2026-12-30T19:44:49Z
 python-torch-tensorrt-cp314	workspace-infrastructure (private)	packaging/python-torch-tensorrt-cp314	99a76ed	2026-11-24T18:55:27Z
 python-typedunits	AUR	python-typedunits	a7acf3ede41062782fbbd13576c1bec586036ac6	2026-11-24T23:05:04Z
 python-types-array-api	workspace-infrastructure (private)	packaging/python-types-array-api	99a76ed	2026-11-24T18:55:27Z

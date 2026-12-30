@@ -1,0 +1,4 @@
+[python-jplephem]
+source = "pypi"
+pypi = "jplephem"
+exclude_regex = "(alpha|beta|rc|dev)"

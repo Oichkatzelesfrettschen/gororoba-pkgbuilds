@@ -1,0 +1,59 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-rebound
+_pkg=rebound
+pkgver=4.6.0
+pkgrel=1
+pkgdesc="N-body integrator for planetary dynamics"
+arch=('x86_64')
+url="https://github.com/hannorein/rebound"
+license=('GPL-3.0-or-later')
+depends=('python' 'glibc')
+makedepends=('python-build' 'python-installer' 'python-setuptools>=59.0.0')
+source=("https://files.pythonhosted.org/packages/source/r/rebound/$_pkg-$pkgver.tar.gz")
+sha256sums=('46e2edda7c6e88444e8c7dd095aa4040f558079a19f62d918d56c0d68b9500e3')
+
+build() {
+	cd "$_pkg-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "$_pkg-$pkgver"
+	rm -rf "$srcdir/check-root" "$srcdir/check-home"
+	mkdir -p "$srcdir/check-home"
+	python -m installer --destdir="$srcdir/check-root" dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+	cd "$srcdir"
+	HOME="$srcdir/check-home" CHECK_ROOT="$srcdir/check-root/" PKGVER="$pkgver" \
+		PYTHONPATH="$srcdir/check-root$_site" python -P - <<'EOF'
+import os
+import sys
+from importlib.metadata import version
+
+import rebound
+
+# One period of an eccentric two-body orbit returns the planet to its start.
+sim = rebound.Simulation()
+sim.integrator = "ias15"
+sim.add(m=1.0)
+sim.add(m=0.0, a=1.0, e=0.3)
+start = sim.particles[1].x, sim.particles[1].y
+sim.integrate(6.283185307179586, exact_finish_time=1)
+end = sim.particles[1].x, sim.particles[1].y
+ok = max(abs(a - b) for a, b in zip(start, end, strict=True)) < 1e-10
+print(rebound.__file__, version("rebound"), ok)
+sys.exit(
+    version("rebound") != os.environ["PKGVER"]
+    or not rebound.__file__.startswith(os.environ["CHECK_ROOT"])
+    or not ok
+)
+EOF
+}
+
+package() {
+	cd "$_pkg-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -14,6 +14,7 @@ mitiq-stack
 or-tools
 python-algopy
 python-amazon-ion
+python-assist
 python-astropy-healpix
 python-astroquery
 python-asyncio-atexit
@@ -37,6 +38,7 @@ python-hypercomplex-engine
 python-ibm-cloud-sdk-core
 python-ibm-platform-services
 python-ibm-quantum-schemas
+python-jplephem
 python-jsonconversion
 python-jupytext
 python-kagglehub
@@ -86,6 +88,7 @@ python-qiskit-qasm3-import
 python-quimb
 python-qutip
 python-qwasm
+python-rebound
 python-reproject
 python-rustworkx
 python-samplomatic
@@ -97,6 +100,7 @@ python-slicerator
 python-spiceypy
 python-syngular
 python-tensornetwork
+python-tess-point
 python-typedunits
 python-ubelt
 python-xdoctest

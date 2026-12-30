@@ -1,0 +1,16 @@
+pkgbase = python-jplephem
+	pkgdesc = Reader of JPL planetary ephemeris files
+	pkgver = 2.24
+	pkgrel = 1
+	url = https://github.com/brandon-rhodes/python-jplephem
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	depends = python
+	depends = python-numpy
+	source = https://files.pythonhosted.org/packages/source/j/jplephem/jplephem-2.24.tar.gz
+	sha256sums = 354fe1adae022264ab46f18afb6af26211277cfd7b3ef90400755fcabe93bc11
+
+pkgname = python-jplephem

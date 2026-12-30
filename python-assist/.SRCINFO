@@ -1,0 +1,19 @@
+pkgbase = python-assist
+	pkgdesc = Ephemeris-quality test particle integrations for REBOUND
+	pkgver = 1.2.3
+	pkgrel = 1
+	url = https://github.com/matthewholman/assist
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	depends = python
+	depends = python-numpy
+	depends = python-rebound>=4.4.11
+	depends = python-rebound<5
+	depends = glibc
+	source = https://files.pythonhosted.org/packages/source/a/assist/assist-1.2.3.tar.gz
+	sha256sums = caed35a09f64afb537045cd6a2e262dc71a43b3aefe92aacf2303b00c7fec589
+
+pkgname = python-assist
