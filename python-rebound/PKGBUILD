@@ -59,7 +59,8 @@ ok = sim.t == 2 * pi and all(
     abs(a - b) < 1e-10 for got, exact in zip(places, want, strict=True) for a, b in zip(got, exact, strict=True)
 )
 # python-assist compiles against this header.
-ok = ok and os.path.isfile(os.path.join(os.path.dirname(rebound.__file__), "rebound.h"))
+with open(os.path.join(os.path.dirname(rebound.__file__), "rebound.h")) as header:
+    ok = ok and "struct reb_simulation {" in header.read()
 ok = ok and rebound.__version__ == os.environ["PKGVER"] and os.path.realpath(rebound.__libpath__).startswith(root)
 print(rebound.__file__, rebound.__libpath__, version("rebound"), places, ok)
 sys.exit(

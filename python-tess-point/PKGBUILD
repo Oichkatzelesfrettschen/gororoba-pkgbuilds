@@ -43,10 +43,10 @@ column, row = float(found[6][0]), float(found[7][0])
 # The pixel maps back to the star; one TESS pixel is 0.0058 degree.
 ra, dec, _ = tess.tess_stars2px_reverse_function_entry(1, 4, 2, column, row)
 ok = ok and abs(float(dec) - DEC) < 6e-4 and abs(float(ra) - RA) * 0.1656 < 6e-4
-# Velocity aberration moves the star by up to 21 arcseconds, one pixel.
+# Velocity aberration moves this star by one pixel, 21 arcseconds.
 moved = tess.tess_stars2px_function_entry(261136679, RA, DEC, trySector=1, aberrate=True)
 shift = max(abs(float(moved[6][0]) - column), abs(float(moved[7][0]) - row))
-ok = ok and 0 < shift < 1.5
+ok = ok and 0.95 < shift < 1.1
 print(tess.__file__, version("tess-point"), rows, column, row, float(ra), float(dec), shift, ok)
 sys.exit(
     version("tess-point") != os.environ["PKGVER"]
