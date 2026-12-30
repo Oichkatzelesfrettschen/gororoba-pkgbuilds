@@ -114,7 +114,7 @@ not use a chroot.
   - rebound (python-rebound, python-assist): both present. libassist compiles
     against rebound.h and links librebound, which carries no SONAME, so pacman
     sees no break; every rebound bump rebuilds python-assist in the same pull
-    request. assist 1.2.3 holds rebound below 5.
+    request. No script checks this rule. assist 1.2.3 holds rebound below 5.
   - spice (cspice, python-spiceypy): both present. cspice names its SONAME
     after pkgver (libcspice.so.N) and provides libcspice.so=N; python-spiceypy
     depends on that soname, so every cspice bump rebuilds python-spiceypy in
