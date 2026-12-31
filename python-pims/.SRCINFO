@@ -1,7 +1,7 @@
 pkgbase = python-pims
 	pkgdesc = Python Image Sequence: lazy, uniform access to image and video files
 	pkgver = 0.7
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/soft-matter/pims
 	arch = any
 	license = BSD-3-Clause
