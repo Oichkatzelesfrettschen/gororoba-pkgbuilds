@@ -3,7 +3,7 @@
 pkgname=python-pims
 _pkg=pims
 pkgver=0.7
-pkgrel=1
+pkgrel=2
 pkgdesc="Python Image Sequence: lazy, uniform access to image and video files"
 arch=('any')
 url="https://github.com/soft-matter/pims"
