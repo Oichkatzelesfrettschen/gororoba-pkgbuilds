@@ -39,8 +39,11 @@ checkout) holds the shared rules; this file governs where the two differ.
 
 ## Landing
 
-Pull request, CI green, the hosted Codex round answered, then a merge commit
-that the agent session makes (owner ruling of 2026-12-03); squash and rebase
+Pull request, the checks of `.github/workflows/pr.yml` passed on the changed
+recipes, the hosted Codex round answered, then a merge commit that the agent
+session makes (owner ruling of 2026-12-03). The checks run on a compute host, or
+on a cloud machine that is stopped or deleted after the run, and no hosted run
+holds the merge (owner, 2027-01-01); squash and rebase
 merges stay unused. Commit subjects read
 `component: mechanism`; commits and pull requests carry no AI attribution.
 Text is emoji-free American English.
