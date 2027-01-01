@@ -1,0 +1,24 @@
+pkgbase = python-spfft
+	pkgdesc = NumPy interface to the SpFFT sparse 3D FFT library
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/eth-cscs/SpFFT
+	arch = any
+	license = BSD-3-Clause
+	makedepends = python-build
+	makedepends = python-flit-core
+	makedepends = python-installer
+	depends = python
+	depends = python-numpy>=2.0
+	depends = spfft>=1.1.1-3
+	depends = spfft<2
+	source = spfft.py
+	source = test_spfft.py
+	source = pyproject.toml
+	source = LICENSE
+	sha256sums = 4d629ddeb29bbd18ae647338eccf04c12bcf4057c356fe415af6ae162d462ca3
+	sha256sums = 5d59f11ad497a3b86166f96779eafa37248995dd6f4c98a3d5b686154e0d549e
+	sha256sums = 06856c6970e3803050ea9358382cdf5703d46d0055b0241bbbf5de1cf77e55e6
+	sha256sums = 091aa0edc2130b2c6d0932c30390bd3227b0962c5209ff7a9078af1af0426824
+
+pkgname = python-spfft

@@ -97,6 +97,7 @@ python-scmver
 python-scramp
 python-seekpath
 python-slicerator
+python-spfft
 python-spiceypy
 python-syngular
 python-tensornetwork
