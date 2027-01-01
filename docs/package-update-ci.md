@@ -115,6 +115,9 @@ not use a chroot.
     against rebound.h and links librebound, which carries no SONAME, so pacman
     sees no break; every rebound bump rebuilds python-assist in the same pull
     request. No script checks this rule. assist 1.2.3 holds rebound below 5.
+  - spfft (spfft, python-spfft): both present. python-spfft calls the C interface
+    of SpFFT 1.x and depends on spfft below 2. SpFFT 2 replaces that interface
+    and its SONAME, so the bump to 2 ports spfft.py in the same pull request.
   - spice (cspice, python-spiceypy): both present. cspice names its SONAME
     after pkgver (libcspice.so.N) and provides libcspice.so=N; python-spiceypy
     depends on that soname, so every cspice bump rebuilds python-spiceypy in

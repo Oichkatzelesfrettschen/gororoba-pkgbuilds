@@ -51,10 +51,11 @@ while IFS=' ' read -r dir verdict; do
     fi
     install -d -o builder -g builder "$root/work/$dir" "$root/src/$dir" "$root/pkg/$dir"
     printf '::group::%s\n' "$dir"
+    # The loop reads the plan on stdin; a check() that runs mpirun would consume the remaining recipes.
     if ! ( cd -- "$dir" && sudo -u builder env \
             PACKAGER="$PACKAGER" BUILDDIR="$root/work/$dir" \
             SRCDEST="$root/src/$dir" PKGDEST="$root/pkg/$dir" \
-            makepkg --config "$root/makepkg.conf" --syncdeps --noconfirm --needed --cleanbuild ); then
+            makepkg --config "$root/makepkg.conf" --syncdeps --noconfirm --needed --cleanbuild ) < /dev/null; then
         printf '::endgroup::\n'
         report "$dir" refused:build_failed
         status=1

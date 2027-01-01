@@ -97,6 +97,7 @@ python-scmver
 python-scramp
 python-seekpath
 python-slicerator
+python-spfft
 python-spiceypy
 python-syngular
 python-tensornetwork
@@ -110,5 +111,6 @@ qcsuper
 qiskit-legacy-stack
 quantum-compat-stack
 rea-agents
+spfft
 wakaru-bin
 xcfun

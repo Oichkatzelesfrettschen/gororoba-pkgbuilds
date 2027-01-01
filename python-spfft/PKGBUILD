@@ -1,0 +1,45 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+
+pkgname=python-spfft
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="NumPy interface to the SpFFT sparse 3D FFT library"
+arch=('any')
+url="https://github.com/eth-cscs/SpFFT"
+license=('BSD-3-Clause')
+# The module calls the C interface of SpFFT 1.x, which 2.0 replaces; spfft 1.1.1-3 is the first build here with the
+# single-precision functions.
+depends=('python' 'python-numpy>=2.0' 'spfft>=1.1.1-3' 'spfft<2')
+makedepends=('python-build' 'python-flit-core' 'python-installer')
+source=('spfft.py' 'test_spfft.py' 'pyproject.toml' 'LICENSE')
+sha256sums=('4d629ddeb29bbd18ae647338eccf04c12bcf4057c356fe415af6ae162d462ca3'
+            '5d59f11ad497a3b86166f96779eafa37248995dd6f4c98a3d5b686154e0d549e'
+            '06856c6970e3803050ea9358382cdf5703d46d0055b0241bbbf5de1cf77e55e6'
+            '091aa0edc2130b2c6d0932c30390bd3227b0962c5209ff7a9078af1af0426824')
+
+prepare() {
+	# makepkg links local sources into srcdir; the wheel is built from copies of the module files alone.
+	rm -rf module
+	install -Dm644 -t module spfft.py pyproject.toml LICENSE
+	grep -qxF "__version__ = \"$pkgver\"" module/spfft.py
+}
+
+build() {
+	cd module
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	rm -rf check-root
+	python -m installer --destdir=check-root module/dist/*.whl
+	local _site
+	_site=$(python -P -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+	export PYTHONPATH="$srcdir/check-root$_site" OMP_NUM_THREADS=2
+	python -P -W error test_spfft.py
+	python -P -W error -m doctest "$srcdir/check-root$_site/spfft.py"
+}
+
+package() {
+	python -m installer --destdir="$pkgdir" module/dist/*.whl
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

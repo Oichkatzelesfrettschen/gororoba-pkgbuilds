@@ -1,0 +1,135 @@
+diff --git a/src/execution/execution_host.cpp b/src/execution/execution_host.cpp
+index 23395b4..77f41d8 100644
+--- a/src/execution/execution_host.cpp
++++ b/src/execution/execution_host.cpp
+@@ -246,17 +246,17 @@ ExecutionHost<T>::ExecutionHost(MPICommunicatorHandle comm, const SpfftExchangeT
+ template <typename T>
+ auto ExecutionHost<T>::forward_xy(const T* input) -> void {
+   SPFFT_OMP_PRAGMA("omp parallel num_threads(numThreads_)") {
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("x transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("x transform"); }
+     if (transformXForward_) transformXForward_->execute(input, reinterpret_cast<T*>(freqDomainXY_.data()));
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("x transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("x transform"); }
+ 
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("y transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("y transform"); }
+     if (transformYForward_) transformYForward_->execute();
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("y transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("y transform"); }
+ 
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("pack"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("pack"); }
+     if (transformYForward_) transpose_->pack_forward();
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("pack"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("pack"); }
+   }
+ }
+ 
+@@ -278,40 +278,40 @@ auto ExecutionHost<T>::forward_z(T* output, const SpfftScalingType scalingType)
+ 
+   HOST_TIMING_STOP("exchange")
+   SPFFT_OMP_PRAGMA("omp parallel num_threads(numThreads_)") {
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("unpack"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("unpack"); }
+     if (transformZForward_) transpose_->unpack_forward();
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("unpack"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("unpack"); }
+ 
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("z transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("z transform"); }
+     if (transformZForward_) transformZForward_->execute();
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("z transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("z transform"); }
+ 
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("compression"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("compression"); }
+     if (compression_)
+       compression_->compress(freqDomainData_, output,
+                              scalingType == SpfftScalingType::SPFFT_FULL_SCALING, scalingFactor_);
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("compression"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("compression"); }
+   }
+ }
+ 
+ template <typename T>
+ auto ExecutionHost<T>::backward_z(const T* input) -> void {
+   SPFFT_OMP_PRAGMA("omp parallel num_threads(numThreads_)") {
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("compression"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("compression"); }
+     if (compression_) compression_->decompress(input, freqDomainData_);
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("compression"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("compression"); }
+ 
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("z symmetrization"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("z symmetrization"); }
+     zStickSymmetry_->apply();
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("z symmetrization"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("z symmetrization"); }
+ 
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("z transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("z transform"); }
+     if (transformZBackward_) transformZBackward_->execute();
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("z transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("z transform"); }
+ 
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("pack"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("pack"); }
+     if (transformZBackward_) transpose_->pack_backward();
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("pack"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("pack"); }
+   }
+ }
+ 
+@@ -331,23 +331,23 @@ auto ExecutionHost<T>::backward_xy(T* output) -> void {
+ 
+   HOST_TIMING_STOP("exchange")
+   SPFFT_OMP_PRAGMA("omp parallel num_threads(numThreads_)") {
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("unpack"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("unpack"); }
+     if (transformYBackward_) transpose_->unpack_backward();
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("unpack"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("unpack"); }
+ 
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("xy symmetrization"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("xy symmetrization"); }
+     planeSymmetry_->apply();
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("xy symmetrization"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("xy symmetrization"); }
+ 
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("y transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("y transform"); }
+     if (transformYBackward_)
+       transformYBackward_->execute();
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("y transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("y transform"); }
+ 
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_START("x transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_START("x transform"); }
+     if (transformXBackward_)
+       transformXBackward_->execute(reinterpret_cast<T*>(freqDomainXY_.data()), output);
+-    SPFFT_OMP_PRAGMA("omp master") { HOST_TIMING_STOP("x transform"); }
++    SPFFT_OMP_PRAGMA_MASKED { HOST_TIMING_STOP("x transform"); }
+   }
+ }
+ 
+diff --git a/src/util/omp_definitions.hpp b/src/util/omp_definitions.hpp
+index e796455..ece8b6f 100644
+--- a/src/util/omp_definitions.hpp
++++ b/src/util/omp_definitions.hpp
+@@ -32,8 +32,15 @@
+ #ifdef SPFFT_OMP
+ #include <omp.h>
+ #define SPFFT_OMP_PRAGMA(content) _Pragma(content)
++/* OpenMP 5.1 deprecates "master"; "masked" without a filter clause selects the same primary thread. */
++#if _OPENMP >= 202011
++#define SPFFT_OMP_PRAGMA_MASKED _Pragma("omp masked")
++#else
++#define SPFFT_OMP_PRAGMA_MASKED _Pragma("omp master")
++#endif
+ #else
+ #define SPFFT_OMP_PRAGMA(content)
++#define SPFFT_OMP_PRAGMA_MASKED
+ namespace spfft {
+ inline int omp_get_num_threads() { return 1; }
+ inline int omp_get_thread_num() { return 0; }
