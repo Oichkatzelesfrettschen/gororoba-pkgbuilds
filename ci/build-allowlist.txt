@@ -110,5 +110,6 @@ qcsuper
 qiskit-legacy-stack
 quantum-compat-stack
 rea-agents
+spfft
 wakaru-bin
 xcfun

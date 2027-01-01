@@ -268,6 +268,7 @@ rea-agents	PKGBUILDS	rea-agents	6ae84a5e582139c6515451b297f02a256818eb1e	2026-11
 reactos-wine-re-tools	PKGBUILDS	local/reactos-wine-re-tools	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 sasquatch-v4be	PKGBUILDS	local/sasquatch-v4be	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 semgrep-source	PKGBUILDS	semgrep-source	6ae84a5e582139c6515451b297f02a256818eb1e	2026-11-24T18:54:38Z
+spfft	AUR	spfft	f4667346e9321dc5a60a49838068e35f51500b20	2027-01-01T00:05:43Z
 sqlcl	workspace-infrastructure (private)	packaging/sqlcl	99a76ed	2026-11-24T18:55:27Z
 tilix	PKGBUILDS	pkgbuilds-in-progress/tilix	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z
 tree-sitter-0.22-compat	PKGBUILDS	tree-sitter-0.22-compat	d7f155862f7d7930cd23e684af2fb0334a78ce32	2026-11-24T18:54:38Z

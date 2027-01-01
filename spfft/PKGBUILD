@@ -1,0 +1,57 @@
+# Maintainer: Oichkatzelesfrettschen <151315375+Oichkatzelesfrettschen@users.noreply.github.com>
+# Contributor: Anton Kudelin <kudelin at proton dot me>
+
+pkgname=spfft
+_pkgname=SpFFT
+pkgver=1.1.1
+pkgrel=3
+pkgdesc="Sparse 3D FFT library with MPI and OpenMP support"
+arch=('x86_64' 'aarch64')
+url="https://github.com/eth-cscs/SpFFT"
+license=('BSD-3-Clause')
+depends=('fftw' 'glibc' 'libgcc' 'libgomp' 'libstdc++' 'openmpi')
+makedepends=('cmake' 'gcc-fortran' 'ninja')
+checkdepends=('cli11' 'gtest' 'nlohmann-json')
+provides=('libspfft.so')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
+        "$pkgname-$pkgver-openmp-masked.patch")
+sha256sums=('675a048124a96b8c7f89d59d3ac0355833e28b38622e76c4d478ee91b25d766c'
+            'fd8f8af6bfbed1c07444a730357f5997a8035d10e25e6300039034783401ea3d')
+
+# Every compiler warning is an error. SPFFT_FFTW_LIB=FFTW keeps an installed MKL out of the link, and
+# SPFFT_SINGLE_PRECISION=ON defines the functions the installed *_float headers declare.
+_configure() {
+	cmake -S "$_pkgname-$pkgver" -G Ninja \
+		-D CMAKE_BUILD_TYPE=Release \
+		-D CMAKE_INSTALL_PREFIX=/usr \
+		-D CMAKE_COMPILE_WARNING_AS_ERROR=ON \
+		-D SPFFT_BUNDLED_LIBS=OFF \
+		-D SPFFT_FFTW_LIB=FFTW \
+		-D SPFFT_MPI=ON \
+		-D SPFFT_OMP=ON \
+		-D SPFFT_SINGLE_PRECISION=ON \
+		"$@"
+}
+
+prepare() {
+	cd "$_pkgname-$pkgver"
+	patch -Np1 -i "$srcdir/$pkgname-$pkgver-openmp-masked.patch"
+}
+
+build() {
+	_configure -B build -D SPFFT_FORTRAN=ON
+	cmake --build build
+}
+
+check() {
+	_configure -B build-check -D SPFFT_BUILD_TESTS=ON
+	cmake --build build-check --target run_local_tests run_mpi_tests
+	export OMP_NUM_THREADS=2
+	build-check/tests/run_local_tests
+	mpirun --oversubscribe -n 2 build-check/tests/run_mpi_tests
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+	install -Dm644 "$_pkgname-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,27 @@
+pkgbase = spfft
+	pkgdesc = Sparse 3D FFT library with MPI and OpenMP support
+	pkgver = 1.1.1
+	pkgrel = 3
+	url = https://github.com/eth-cscs/SpFFT
+	arch = x86_64
+	arch = aarch64
+	license = BSD-3-Clause
+	checkdepends = cli11
+	checkdepends = gtest
+	checkdepends = nlohmann-json
+	makedepends = cmake
+	makedepends = gcc-fortran
+	makedepends = ninja
+	depends = fftw
+	depends = glibc
+	depends = libgcc
+	depends = libgomp
+	depends = libstdc++
+	depends = openmpi
+	provides = libspfft.so
+	source = spfft-1.1.1.tar.gz::https://github.com/eth-cscs/SpFFT/archive/v1.1.1.tar.gz
+	source = spfft-1.1.1-openmp-masked.patch
+	sha256sums = 675a048124a96b8c7f89d59d3ac0355833e28b38622e76c4d478ee91b25d766c
+	sha256sums = fd8f8af6bfbed1c07444a730357f5997a8035d10e25e6300039034783401ea3d
+
+pkgname = spfft
