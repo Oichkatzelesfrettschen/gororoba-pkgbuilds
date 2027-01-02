@@ -8,7 +8,7 @@
 # qiskit-debugger, qiskit-dynamics, pyquafu and qiskit-ibm-transpiler.
 pkgname=gororoba-python-stack
 pkgver=2026.12.26
-pkgrel=3
+pkgrel=4
 pkgdesc="Shared Python environment of the gororoba workspace, one hash-locked set with version caps overridden"
 arch=('x86_64')
 url="https://github.com/Oichkatzelesfrettschen/gororoba-pkgbuilds"
@@ -25,6 +25,8 @@ source=(
 	requirements.lock
 	pip-bootstrap.lock
 	sympy-1.14.0-mpmath-1.4.patch
+	quantify-core-0.9.1-xarray-2026.patch
+	openquantum-mcp-0.5.1-mcp-2.patch
 	test_python_stack.py
 	gororoba-python
 	port-dbg.patch
@@ -36,12 +38,14 @@ source=(
 	pyquafu-0.4.5.tar.gz::https://github.com/ScQ-Cloud/pyquafu/archive/refs/tags/v0.4.5.tar.gz
 	qiskit-ibm-transpiler-0.19.0.tar.gz::https://github.com/Qiskit/qiskit-ibm-transpiler/archive/refs/tags/0.19.0.tar.gz
 )
-sha256sums=('ded0235d86642fc44e4b7892e983ae7e1e074005720da9a6401aaf0321d88d1a'
-            'f3c515339161ec78cfe371d925877afd52af681083971310bb65611306b937d0'
-            '342ca922aeda3a13c4dcb7f1b8476484ddd045072bc3f3a85c6c490220605a46'
+sha256sums=('4945d651e7ae0e15081791381586f2dc5bc3b4529f4211a4bfaf2e26826265cf'
+            '5fa33806226063d2cdae35a0f8ca545a0f8490e987b6a6373f4718bee8de9da9'
+            '75ece0abd07c9c78bfdbca4d85e6447b7378a701a0d2352d8d5294bd9433cbb8'
             '67797860e1c120fc190ccaa1067c9e01365ed67beabd2097946a7f69ef7901a7'
             '26bf2c16b03c4ed5231736f70564f2c1d21fc7d99a5e5c5f1264ba72254f9ee7'
-            '9510dec0ae1e46416ffa2da542a17eee708ebb16d17d4899cfc8ca19e92e74a2'
+            '01fa0007a8d41f3d2c90c4442861e21140b533025ee9b4fce1b5546625ec01c4'
+            '95ec91b4ffdd4a358319f4152afb8a7b92fd541e6de6a1fdae6ebbd05ebdeb78'
+            '8ce5998464d918a149c66e0aca530aee7f260c3b7a0ceb60201e699984e0f9ce'
             'b7c0d4ddecb2f253bb88b1d2402d886209eb9e6d83efa2ff7448b4e1e4676195'
             '0fcf2ac5fc635026f306846780d39ec14d5465f64c16ce4c38357c8c5720dd82'
             '3112995abe86d245e2dc59a5ad7354ab71407dd42ffe4f205b968154251d105a'
@@ -80,6 +84,10 @@ build() {
 		./qiskit_debugger-0.1.2 ./qiskit_dynamics-0.6.0 ./pyquafu-0.4.5 ./qiskit-ibm-transpiler-0.19.0
 	# sympy 1.14.0 reads mpmath names that mpmath 1.4 moved.
 	patch -s -N -p1 -d "$srcdir/stack/lib/python3.14/site-packages" <"$srcdir/sympy-1.14.0-mpmath-1.4.patch"
+	# Dataset.update returns None from xarray 2026 on, and quantify-core 0.9.1 assigns what it returns.
+	patch -s -N -p1 -d "$srcdir/stack/lib/python3.14/site-packages" <"$srcdir/quantify-core-0.9.1-xarray-2026.patch"
+	# mcp 2 names the class that openquantum-mcp 0.5.1 starts MCPServer.
+	patch -s -N -p1 -d "$srcdir/stack/lib/python3.14/site-packages" <"$srcdir/openquantum-mcp-0.5.1-mcp-2.patch"
 }
 
 check() {
