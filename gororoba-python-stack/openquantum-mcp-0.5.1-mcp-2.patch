@@ -1,0 +1,21 @@
+diff -ru a/openquantum_mcp/server.py b/openquantum_mcp/server.py
+--- a/openquantum_mcp/server.py
++++ b/openquantum_mcp/server.py
+@@ -6,7 +6,7 @@
+ import os
+ from typing import Any, Dict, Optional
+ 
+-from mcp.server.fastmcp import FastMCP
++from mcp.server import MCPServer
+ 
+ from .auth import AuthError, build_clients, redact_secrets
+ from .logging_util import configure_logging, log_tool
+@@ -18,7 +18,7 @@
+ 
+ configure_logging()
+ 
+-mcp = FastMCP(
++mcp = MCPServer(
+     "openquantum",
+     instructions=(
+         "Open Quantum MCP server. Discover backends, check Spark/Full credits, "

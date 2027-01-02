@@ -75,6 +75,14 @@ def test_open_webui_imports_the_names_it_takes_from_mcp() -> None:
     )
 
 
+def test_openquantum_server_lists_its_tools() -> None:
+    passes(
+        "import asyncio\nfrom openquantum_mcp.server import mcp\n"
+        "names = [t.name for t in asyncio.run(mcp.list_tools())]\n"
+        "assert 'list_backends' in names and len(names) > 10, names\n"
+    )
+
+
 def test_ported_debugger_runs_a_bell_pair_on_a_simulator_and_an_ibm_backend() -> None:
     passes(
         "import qiskit_debugger as Q\n"
