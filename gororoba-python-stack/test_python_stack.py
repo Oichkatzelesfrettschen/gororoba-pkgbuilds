@@ -58,6 +58,23 @@ def test_transpiler_plugins_load_with_warnings_as_errors() -> None:
     assert done.returncode == 0, done.stderr[-600:]
 
 
+def test_quantify_grids_a_one_dimensional_dataset() -> None:
+    passes(
+        "import xarray as xr\nfrom quantify_core.data.handling import to_gridded_dataset\n"
+        "d = xr.Dataset({'x0': ('dim_0', [1.0, 2.0, 3.0]), 'y0': ('dim_0', [4.0, 5.0, 6.0])})\n"
+        "g = to_gridded_dataset(d)\n"
+        "assert dict(g.sizes) == {'x0': 3} and g.y0.sel(x0=2.0) == 5.0, g\n"
+    )
+
+
+def test_open_webui_imports_the_names_it_takes_from_mcp() -> None:
+    passes(
+        "import os, tempfile\n"
+        "os.environ.update(WEBUI_AUTH='False', DATA_DIR=tempfile.mkdtemp())\n"
+        "import open_webui.utils.mcp.client\n"
+    )
+
+
 def test_ported_debugger_runs_a_bell_pair_on_a_simulator_and_an_ibm_backend() -> None:
     passes(
         "import qiskit_debugger as Q\n"

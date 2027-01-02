@@ -1,0 +1,11 @@
+--- a/quantify_core/data/handling.py
++++ b/quantify_core/data/handling.py
+@@ -1019,7 +1019,7 @@
+         # No unstacking needed just swap the dimension
+         for var in quantify_dataset.data_vars:
+             if dimension in dataset[var].dims:
+-                dataset = dataset.update(
++                dataset = dataset.assign(
+                     {var: dataset[var].swap_dims({dimension: coords_names[0]})},
+                 )
+     else:
