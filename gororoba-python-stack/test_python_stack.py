@@ -44,6 +44,20 @@ def passes(code: str) -> None:
     assert done.returncode == 0, done.stderr[-600:]
 
 
+def test_transpiler_plugins_load_with_warnings_as_errors() -> None:
+    """Qiskit loads every installed plugin at its first transpile; the IQM ones import xarray."""
+    code = (
+        "from importlib.metadata import entry_points\n"
+        "found = [e for e in entry_points() if e.group.startswith('qiskit.transpiler.')]\n"
+        "assert any(e.value.startswith('iqm.') for e in found), found\n"
+        "for e in found: e.load()\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-W", "error", "-P", "-c", code], check=False, capture_output=True, text=True, timeout=600
+    )
+    assert done.returncode == 0, done.stderr[-600:]
+
+
 def test_ported_debugger_runs_a_bell_pair_on_a_simulator_and_an_ibm_backend() -> None:
     passes(
         "import qiskit_debugger as Q\n"
